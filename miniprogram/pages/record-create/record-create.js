@@ -146,6 +146,8 @@ Page({
     }
   },
 
+  noop() {},
+
   onOnboardingClose() {
     this.setData({ showOnboarding: false });
   },

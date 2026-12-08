@@ -1,4 +1,9 @@
 // miniprogram/utils/api.js
+const localStore = require('./local-store');
+
+// 短暂断网记忆窗口（5 秒），避免本地后端未启动时并发请求重复等待超时
+let _offlineUntil = 0;
+
 function getBaseUrl() {
   try {
     const app = getApp();
@@ -8,36 +13,66 @@ function getBaseUrl() {
   }
 }
 
+function fallbackLocal(method, path, data, originalErrMsg) {
+  try {
+    const res = localStore.handle(method, path, data);
+    return Promise.resolve(res);
+  } catch (localErr) {
+    return Promise.reject(new Error((localErr && localErr.message) || originalErrMsg || '请求失败'));
+  }
+}
+
 function request(method, path, data = null) {
+  if (Date.now() < _offlineUntil) {
+    return fallbackLocal(method, path, data);
+  }
+
   return new Promise((resolve, reject) => {
-    wx.request({
-      url: `${getBaseUrl()}${path}`,
-      method,
-      data,
-      timeout: 15000,
-      header: { 'Content-Type': 'application/json' },
-      success(res) {
-        try {
-          if (res && res.statusCode >= 200 && res.statusCode < 300) {
-            resolve(res.data || {});
-          } else {
-            const detail = res && res.data && typeof res.data === 'object' ? res.data.detail : '';
-            reject(new Error(detail || `请求失败 (${res ? res.statusCode : 'unknown'})`));
+    const timeoutMs = path && path.indexOf('/api/ai/triage') === 0 ? 15000 : 3500;
+    try {
+      wx.request({
+        url: `${getBaseUrl()}${path}`,
+        method,
+        data,
+        timeout: timeoutMs,
+        header: { 'Content-Type': 'application/json' },
+        success(res) {
+          try {
+            if (res && res.statusCode >= 200 && res.statusCode < 300) {
+              _offlineUntil = 0;
+              resolve(res.data || {});
+            } else if (res && res.statusCode >= 500) {
+              _offlineUntil = Date.now() + 5000;
+              fallbackLocal(method, path, data, `服务异常 (${res.statusCode})`).then(resolve).catch(reject);
+            } else {
+              const detail = res && res.data && typeof res.data === 'object' ? res.data.detail : '';
+              reject(new Error(detail || `请求失败 (${res ? res.statusCode : 'unknown'})`));
+            }
+          } catch (err) {
+            fallbackLocal(method, path, data, err && err.message).then(resolve).catch(reject);
           }
-        } catch (err) {
-          reject(new Error(err && err.message ? err.message : '响应解析异常'));
+        },
+        fail(err) {
+          // 本地 FastAPI 未启动或网络不可达时，自动无缝切换至本地预置离线库
+          _offlineUntil = Date.now() + 5000;
+          fallbackLocal(method, path, data, err && err.errMsg).then(resolve).catch(reject);
         }
-      },
-      fail(err) {
-        reject(new Error((err && err.errMsg) || '网络连接失败，请确认本地 FastAPI (8000) 已启动'));
-      }
-    });
+      });
+    } catch (syncErr) {
+      _offlineUntil = Date.now() + 5000;
+      fallbackLocal(method, path, data, syncErr && syncErr.message).then(resolve).catch(reject);
+    }
   });
 }
 
 function resolveMediaUrl(url) {
   if (!url || typeof url !== 'string') return '';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('wxfile://')) {
+  if (
+    url.startsWith('http://') ||
+    url.startsWith('https://') ||
+    url.startsWith('wxfile://') ||
+    url.startsWith('/assets/')
+  ) {
     return url;
   }
   if (url.startsWith('/uploads/')) {
@@ -47,27 +82,36 @@ function resolveMediaUrl(url) {
 }
 
 function uploadPhoto(filePath) {
-  return new Promise((resolve, reject) => {
-    wx.uploadFile({
-      url: `${getBaseUrl()}/api/upload`,
-      filePath,
-      name: 'file',
-      success(res) {
-        try {
-          const parsed = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
-          if (res.statusCode >= 200 && res.statusCode < 300) {
-            resolve(parsed);
-          } else {
-            reject(new Error((parsed && parsed.detail) || '图片上传失败'));
+  if (Date.now() < _offlineUntil) {
+    return Promise.resolve({ url: filePath, full_url: filePath, localFallback: true });
+  }
+  return new Promise((resolve) => {
+    try {
+      wx.uploadFile({
+        url: `${getBaseUrl()}/api/upload`,
+        filePath,
+        name: 'file',
+        timeout: 6000,
+        success(res) {
+          try {
+            const parsed = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+            if (res.statusCode >= 200 && res.statusCode < 300 && parsed && parsed.url) {
+              resolve(parsed);
+              return;
+            }
+          } catch (e) {
+            // fallback to local temp file
           }
-        } catch (e) {
-          reject(new Error('图片上传解析失败'));
+          resolve({ url: filePath, full_url: filePath, localFallback: true });
+        },
+        fail() {
+          _offlineUntil = Date.now() + 5000;
+          resolve({ url: filePath, full_url: filePath, localFallback: true });
         }
-      },
-      fail(err) {
-        reject(new Error((err && err.errMsg) || '图片上传失败'));
-      }
-    });
+      });
+    } catch (e) {
+      resolve({ url: filePath, full_url: filePath, localFallback: true });
+    }
   });
 }
 
@@ -95,10 +139,9 @@ function exportPetPdf(petId) {
         }
       },
       fail(err) {
-        reject(new Error((err && err.errMsg) || '下载 PDF 失败，请检查本地服务是否启动'));
+        reject(new Error((err && err.errMsg) || '下载 PDF 失败，请检查本地 FastAPI(8000) 是否启动'));
       }
     };
-    // 显式指定 .pdf 后缀路径，确保 macOS 开发者工具与 iOS/Android 真机正确识别 PDF 类型
     if (userDir) {
       opts.filePath = `${userDir}/pet_card_${petId}_${Date.now()}.pdf`;
     }

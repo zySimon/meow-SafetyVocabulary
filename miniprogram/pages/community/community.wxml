@@ -261,68 +261,77 @@
     </view>
   </block>
 
-  <!-- 创建讨论组弹窗（支持自定义上传群头像 + 预设头像选择） -->
-  <view class="modal-mask" wx:if="{{showCreateDiscModal}}">
+  <!-- 创建讨论组弹窗（支持自定义上传群头像 + 预设头像选择，防挤压可滚动） -->
+  <view class="modal-root" wx:if="{{showCreateDiscModal}}">
+    <view class="modal-backdrop" bindtap="closeCreateDiscModal" catchtouchmove="noop"></view>
     <view class="post-sheet">
-      <view class="flex-between mb-16">
-        <text style="font-weight:800; font-size:32rpx;">创建宠物讨论组</text>
-        <text class="muted-text" bindtap="closeCreateDiscModal">✕</text>
+      <view class="sheet-head">
+        <text class="sheet-title">创建宠物讨论组</text>
+        <view class="sheet-close" bindtap="closeCreateDiscModal">✕</view>
       </view>
-
-      <!-- 自定义头像预览与上传 -->
-      <view class="disc-avatar-picker mb-16">
-        <image class="disc-avatar-lg" src="{{newDiscAvatarPreview}}" mode="aspectFill" />
-        <view style="flex:1;">
-          <view class="pill-tag tile-sky" bindtap="chooseCustomDiscAvatar">+ 上传自定义讨论组头像</view>
-          <view class="preset-row mt-16">
-            <image
-              wx:for="{{presetAvatars}}"
-              wx:key="*this"
-              class="preset-mini {{newDiscAvatar === item ? 'active' : ''}}"
-              src="{{item}}"
-              mode="aspectFill"
-              data-url="{{item}}"
-              bindtap="selectPresetDiscAvatar"
-            />
+      <scroll-view scroll-y class="sheet-scroll" enhanced show-scrollbar="{{false}}">
+        <view class="sheet-body">
+          <!-- 自定义头像预览与上传 -->
+          <view class="disc-avatar-picker mb-16">
+            <image class="disc-avatar-lg" src="{{newDiscAvatarPreview}}" mode="aspectFill" />
+            <view style="flex:1; min-width:0;">
+              <view class="pill-tag tile-sky" bindtap="chooseCustomDiscAvatar">+ 上传自定义群头像</view>
+              <view class="preset-row mt-16">
+                <image
+                  wx:for="{{presetAvatars}}"
+                  wx:key="*this"
+                  class="preset-mini {{newDiscAvatar === item ? 'active' : ''}}"
+                  src="{{item}}"
+                  mode="aspectFill"
+                  data-url="{{item}}"
+                  bindtap="selectPresetDiscAvatar"
+                />
+              </view>
+            </view>
           </view>
+
+          <view class="filter-bar mb-16">
+            <view class="pill-tag {{newDiscSpecies === 'cat' ? 'active' : ''}}" data-species="cat" bindtap="selectDiscSpecies">猫咪</view>
+            <view class="pill-tag {{newDiscSpecies === 'dog' ? 'active' : ''}}" data-species="dog" bindtap="selectDiscSpecies">狗狗</view>
+            <view class="pill-tag {{newDiscSpecies === 'other' ? 'active' : ''}}" data-species="other" bindtap="selectDiscSpecies">小宠</view>
+          </view>
+
+          <input class="sheet-input mb-16" placeholder="讨论组名称（如：萨摩耶讨论组 / 美短讨论组）" value="{{newDiscName}}" data-field="newDiscName" bindinput="onCreateDiscInput" />
+          <input class="sheet-input mb-16" placeholder="品种标签（如：萨摩耶 / 银渐层）" value="{{newDiscBreed}}" data-field="newDiscBreed" bindinput="onCreateDiscInput" />
+          <textarea class="post-textarea" placeholder="讨论组简介（如：分享喂养、洗护与日常晒照）" value="{{newDiscDesc}}" data-field="newDiscDesc" bindinput="onCreateDiscInput" />
+          <view class="sketch-cta-btn mt-24" bindtap="submitCreateDiscussion">创建并加入讨论组 ★</view>
         </view>
-      </view>
-
-      <view class="filter-bar mb-16">
-        <view class="pill-tag {{newDiscSpecies === 'cat' ? 'active' : ''}}" data-species="cat" bindtap="selectDiscSpecies">猫咪</view>
-        <view class="pill-tag {{newDiscSpecies === 'dog' ? 'active' : ''}}" data-species="dog" bindtap="selectDiscSpecies">狗狗</view>
-        <view class="pill-tag {{newDiscSpecies === 'other' ? 'active' : ''}}" data-species="other" bindtap="selectDiscSpecies">小宠</view>
-      </view>
-
-      <input class="cmt-input mb-16" placeholder="讨论组名称（如：萨摩耶讨论组 / 美短讨论组）" value="{{newDiscName}}" data-field="newDiscName" bindinput="onCreateDiscInput" />
-      <input class="cmt-input mb-16" placeholder="品种标签（如：萨摩耶 / 银渐层）" value="{{newDiscBreed}}" data-field="newDiscBreed" bindinput="onCreateDiscInput" />
-      <textarea class="post-textarea" placeholder="讨论组简介（如：分享喂养、洗护与日常晒照）" value="{{newDiscDesc}}" data-field="newDiscDesc" bindinput="onCreateDiscInput" />
-      <view class="sketch-cta-btn mt-16" bindtap="submitCreateDiscussion">创建并加入讨论组 ★</view>
+      </scroll-view>
     </view>
   </view>
 
-  <!-- 发帖弹窗 -->
-  <view class="modal-mask" wx:if="{{showPostModal}}">
+  <!-- 发帖弹窗（防挤压可滚动） -->
+  <view class="modal-root" wx:if="{{showPostModal}}">
+    <view class="modal-backdrop" bindtap="closePostModal" catchtouchmove="noop"></view>
     <view class="post-sheet">
-      <view class="flex-between mb-16">
-        <text style="font-weight:800; font-size:32rpx;">发布社区动态</text>
-        <text class="muted-text" bindtap="closePostModal">✕</text>
+      <view class="sheet-head">
+        <text class="sheet-title">发布社区动态</text>
+        <view class="sheet-close" bindtap="closePostModal">✕</view>
       </view>
-      <view class="filter-bar mb-16">
-        <view class="pill-tag {{newPostType === 'qa' ? 'active' : ''}}" data-type="qa" bindtap="selectPostType">经验问答</view>
-        <view class="pill-tag {{newPostType === 'daily' ? 'active' : ''}}" data-type="daily" bindtap="selectPostType">驱虫打卡</view>
-        <view class="pill-tag {{newPostType === 'review' ? 'active' : ''}}" data-type="review" bindtap="selectPostType">好物测评</view>
-        <view class="pill-tag {{newPostType === 'help' ? 'active' : ''}}" data-type="help" bindtap="selectPostType">同城互助</view>
-      </view>
-      <input class="cmt-input mb-16" placeholder="标题（选填）" value="{{newPostTitle}}" data-field="newPostTitle" bindinput="onPostInput" />
-      <textarea class="post-textarea" placeholder="写下你的经验或问题（问答帖将自动挂载宠物公开档案摘要）" value="{{newPostContent}}" data-field="newPostContent" bindinput="onPostInput" />
-      <view class="flex-between mt-16">
-        <view class="pill-tag" bindtap="choosePostPhoto">+ 添加配图 ({{newPostImages.length}})</view>
-      </view>
-      <view class="post-img-row mt-16" wx:if="{{newPostPreviews.length}}">
-        <image wx:for="{{newPostPreviews}}" wx:key="*this" class="post-photo" src="{{item}}" mode="aspectFill" />
-      </view>
-      <view class="sketch-cta-btn mt-16" bindtap="submitNewPost">立即发布</view>
+      <scroll-view scroll-y class="sheet-scroll" enhanced show-scrollbar="{{false}}">
+        <view class="sheet-body">
+          <view class="filter-bar mb-16">
+            <view class="pill-tag {{newPostType === 'qa' ? 'active' : ''}}" data-type="qa" bindtap="selectPostType">经验问答</view>
+            <view class="pill-tag {{newPostType === 'daily' ? 'active' : ''}}" data-type="daily" bindtap="selectPostType">驱虫打卡</view>
+            <view class="pill-tag {{newPostType === 'review' ? 'active' : ''}}" data-type="review" bindtap="selectPostType">好物测评</view>
+            <view class="pill-tag {{newPostType === 'help' ? 'active' : ''}}" data-type="help" bindtap="selectPostType">同城互助</view>
+          </view>
+          <input class="sheet-input mb-16" placeholder="标题（选填）" value="{{newPostTitle}}" data-field="newPostTitle" bindinput="onPostInput" />
+          <textarea class="post-textarea" placeholder="写下你的经验或问题（问答帖将自动挂载宠物公开档案摘要）" value="{{newPostContent}}" data-field="newPostContent" bindinput="onPostInput" />
+          <view class="flex-between mt-16">
+            <view class="pill-tag" bindtap="choosePostPhoto">+ 添加配图 ({{newPostImages.length}})</view>
+          </view>
+          <view class="post-img-row mt-16" wx:if="{{newPostPreviews.length}}">
+            <image wx:for="{{newPostPreviews}}" wx:key="*this" class="post-photo" src="{{item}}" mode="aspectFill" />
+          </view>
+          <view class="sketch-cta-btn mt-24" bindtap="submitNewPost">立即发布</view>
+        </view>
+      </scroll-view>
     </view>
   </view>
 

@@ -33,6 +33,9 @@ Page({
     if (!app.globalData.currentPet) {
       await app.refreshPets();
     }
+    if (!app.globalData.currentPet && typeof app.bootstrapFromLocal === 'function') {
+      app.bootstrapFromLocal();
+    }
     const currentPet = app.globalData.currentPet;
     const allergiesText =
       currentPet && Array.isArray(currentPet.allergies) ? currentPet.allergies.join('、') : '';
@@ -83,7 +86,17 @@ Page({
   },
 
   async submitAnalysis() {
-    if (!this.data.currentPet) {
+    let pet = this.data.currentPet;
+    if (!pet) {
+      const app = getApp();
+      await app.refreshPets();
+      pet = app.globalData.currentPet;
+      if (pet) {
+        const allergiesText = Array.isArray(pet.allergies) ? pet.allergies.join('、') : '';
+        this.setData({ currentPet: pet, allergiesText });
+      }
+    }
+    if (!pet) {
       this.setData({ showOnboarding: true });
       return;
     }
@@ -95,7 +108,7 @@ Page({
     this.setData({ analyzing: true });
     try {
       const log = await api.runAiTriage({
-        pet_id: this.data.currentPet.id,
+        pet_id: pet.id,
         symptoms: this.data.selectedList,
         text: this.data.textDesc.trim(),
         image_urls: this.data.photoUrls
@@ -107,7 +120,7 @@ Page({
         savedRecordDone: Boolean(log.saved_record_id),
         savedReminderDone: Boolean(log.linked_reminder_id)
       });
-      const hist = await api.listAiHistory(this.data.currentPet.id);
+      const hist = await api.listAiHistory(pet.id);
       this.setData({ history: hist.items || [] });
     } catch (err) {
       wx.showToast({ title: err.message || '分析失败', icon: 'none' });

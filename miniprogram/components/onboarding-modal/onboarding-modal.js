@@ -23,6 +23,7 @@ Component({
     submitting: false
   },
   methods: {
+    noop() {},
     onClose() {
       this.triggerEvent('close');
     },

@@ -465,6 +465,8 @@ Page({
     if (this.data.activeFeature) await this.loadFeatureData(this.data.activeFeature);
   },
 
+  noop() {},
+
   onOnboardingClose() {
     this.setData({ showOnboarding: false });
   },

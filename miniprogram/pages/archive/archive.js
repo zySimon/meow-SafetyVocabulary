@@ -102,10 +102,10 @@ Page({
   },
 
   openAiVet() {
-    this.ensurePetThen(() => {
-      wx.navigateTo({ url: '/pages/ai-vet/ai-vet' });
-    });
+    wx.navigateTo({ url: '/pages/ai-vet/ai-vet' });
   },
+
+  noop() {},
 
   openPetCard() {
     this.ensurePetThen(() => {

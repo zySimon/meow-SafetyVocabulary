@@ -86,10 +86,6 @@ Page({
   },
 
   openAiVet() {
-    if (!this.data.currentPet) {
-      this.setData({ showOnboarding: true });
-      return;
-    }
     wx.navigateTo({ url: '/pages/ai-vet/ai-vet' });
   },
 

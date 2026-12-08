@@ -39,11 +39,15 @@
   font-weight: 600;
 }
 .note-input {
+  width: 100%;
+  height: 82rpx;
+  line-height: 82rpx;
   background: #FDFBF5;
   border: 2rpx solid #2F2B28;
   border-radius: 22rpx;
-  padding: 16rpx 20rpx;
+  padding: 0 22rpx;
   font-size: 26rpx;
+  box-sizing: border-box;
 }
 .done-banner {
   background: #DDF0DF;

@@ -79,31 +79,36 @@
     <image class="note-empty-img" src="/assets/illustrations/scene_empty_state.png" mode="aspectFit" />
   </view>
 
-  <!-- 提醒 3 步快速完成弹窗 -->
-  <view class="modal-mask" wx:if="{{showCompleteModal}}">
+  <!-- 提醒 3 步快速完成弹窗（防挤压可滚动） -->
+  <view class="modal-root" wx:if="{{showCompleteModal}}">
+    <view class="modal-backdrop" bindtap="closeCompleteModal" catchtouchmove="noop"></view>
     <view class="modal-card">
-      <view class="flex-between mb-16">
+      <view class="modal-head">
         <text class="modal-title">打卡完成 · {{nextReminder.title}}</text>
-        <text class="muted-text" bindtap="closeCompleteModal">✕</text>
+        <view class="modal-close" bindtap="closeCompleteModal">✕</view>
       </view>
-      <input class="sketch-input" placeholder="药名/项目备注（如：海乐妙 1片）" value="{{completeMedName}}" data-field="completeMedName" bindinput="onFieldInput" />
-      <input class="sketch-input" type="digit" placeholder="顺手记体重 kg（可选）" value="{{completeWeight}}" data-field="completeWeight" bindinput="onFieldInput" />
-      <input class="sketch-input" placeholder="一句话补充（选填）" value="{{completeNote}}" data-field="completeNote" bindinput="onFieldInput" />
+      <scroll-view scroll-y class="modal-scroll" enhanced show-scrollbar="{{false}}">
+        <view class="modal-body">
+          <input class="sketch-input" placeholder="药名/项目备注（如：海乐妙 1片）" value="{{completeMedName}}" data-field="completeMedName" bindinput="onFieldInput" />
+          <input class="sketch-input" type="digit" placeholder="顺手记体重 kg（可选）" value="{{completeWeight}}" data-field="completeWeight" bindinput="onFieldInput" />
+          <input class="sketch-input" placeholder="一句话补充（选填）" value="{{completeNote}}" data-field="completeNote" bindinput="onFieldInput" />
 
-      <view class="toggle-line">
-        <text>同步发社区晒打卡</text>
-        <switch checked="{{completeSyncPost}}" color="#332E2B" bindchange="onToggleSyncPost" />
-      </view>
-      <view class="toggle-line" wx:if="{{completeSyncPost}}">
-        <text>隐藏价格与病历明细（推荐默认开启）</text>
-        <switch checked="{{completeHideSensitive}}" color="#332E2B" bindchange="onToggleHideSensitive" />
-      </view>
+          <view class="toggle-line">
+            <text>同步发社区晒打卡</text>
+            <switch checked="{{completeSyncPost}}" color="#332E2B" bindchange="onToggleSyncPost" />
+          </view>
+          <view class="toggle-line" wx:if="{{completeSyncPost}}">
+            <text>隐藏价格与病历明细（推荐默认开启）</text>
+            <switch checked="{{completeHideSensitive}}" color="#332E2B" bindchange="onToggleHideSensitive" />
+          </view>
 
-      <view class="sketch-cta-btn mt-16" bindtap="submitCompleteReminder">确认完成并推算下期 (+30天)</view>
-      <view class="flex-row mt-16" style="gap: 16rpx;">
-        <view class="sketch-outline-btn" style="flex:1;" bindtap="snoozeReminder">延后 1 小时</view>
-        <view class="sketch-outline-btn" style="flex:1;" bindtap="skipReminder">跳过本次</view>
-      </view>
+          <view class="sketch-cta-btn mt-16" bindtap="submitCompleteReminder">确认完成并推算下期 (+30天)</view>
+          <view class="flex-row mt-16" style="gap: 16rpx;">
+            <view class="sketch-outline-btn" style="flex:1;" bindtap="snoozeReminder">延后 1 小时</view>
+            <view class="sketch-outline-btn" style="flex:1;" bindtap="skipReminder">跳过本次</view>
+          </view>
+        </view>
+      </scroll-view>
     </view>
   </view>
 

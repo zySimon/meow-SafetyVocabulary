@@ -160,38 +160,92 @@
   border-radius: 999rpx;
   font-weight: 700;
 }
-.modal-mask {
+.modal-root {
   position: fixed;
-  inset: 0;
-  background: rgba(47, 43, 40, 0.45);
-  z-index: 1100;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 2000;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 36rpx 24rpx calc(144rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+.modal-backdrop {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(47, 43, 40, 0.48);
+  z-index: 1;
 }
 .modal-card {
+  position: relative;
+  z-index: 2;
   width: 100%;
+  max-height: 76vh;
   background: #FDFBF5;
-  border-top-left-radius: 36rpx;
-  border-top-right-radius: 36rpx;
-  border-top: 3rpx solid #2F2B28;
-  padding: 32rpx 34rpx 52rpx;
+  border-radius: 36rpx;
+  border: 3rpx solid #2F2B28;
+  box-shadow: 0 12rpx 0 rgba(47, 43, 40, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.modal-head {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 26rpx 30rpx 18rpx;
+  border-bottom: 2rpx dashed #E6DFD3;
 }
 .modal-title {
-  font-size: 32rpx;
+  font-size: 31rpx;
   font-weight: 800;
+  color: #2F2B28;
+}
+.modal-close {
+  font-size: 30rpx;
+  color: #7A746E;
+  width: 54rpx;
+  height: 54rpx;
+  line-height: 54rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #F3EFE6;
+}
+.modal-scroll {
+  width: 100%;
+  max-height: 62vh;
+  box-sizing: border-box;
+}
+.modal-body {
+  padding: 22rpx 30rpx 36rpx;
+  box-sizing: border-box;
 }
 .sketch-input {
+  width: 100%;
+  height: 86rpx;
+  line-height: 86rpx;
   background: #FFFFFF;
   border: 2rpx solid #2F2B28;
   border-radius: 22rpx;
-  padding: 18rpx 22rpx;
+  padding: 0 24rpx;
   font-size: 27rpx;
-  margin-bottom: 16rpx;
+  color: #2F2B28;
+  margin-bottom: 18rpx;
+  box-sizing: border-box;
 }
 .toggle-line {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10rpx 4rpx;
+  padding: 12rpx 4rpx;
   font-size: 25rpx;
 }

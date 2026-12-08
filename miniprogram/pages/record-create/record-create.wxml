@@ -59,7 +59,8 @@
   </view>
 
   <!-- 同步发社区二次确认弹窗（默认勾选隐藏价格与病历明细） -->
-  <view class="modal-mask" wx:if="{{showSyncConfirm}}">
+  <view class="modal-root" wx:if="{{showSyncConfirm}}">
+    <view class="modal-backdrop" bindtap="closeSyncConfirm" catchtouchmove="noop"></view>
     <view class="confirm-sheet">
       <text class="form-title">同步发社区隐私确认</text>
       <text class="muted-text" style="display:block; margin-top:10rpx;">开启去敏保护后，消费金额、药物/病历明细仅保存在您私密档案中，不会公开展现。</text>
