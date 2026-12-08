@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "我的小角落",
+  "usingComponents": {
+    "onboarding-modal": "/components/onboarding-modal/onboarding-modal"
+  }
+}

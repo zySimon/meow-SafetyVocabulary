@@ -1,0 +1,64 @@
+.mode-switch {
+  display: flex;
+  gap: 16rpx;
+}
+.section-head {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2F2B28;
+}
+.field-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+.field-chip {
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #DCD6CC;
+  background: #FDFBF5;
+  font-size: 24rpx;
+  color: #7A746E;
+}
+.field-chip.on {
+  border-color: #2F2B28;
+  background: #DDF0DF;
+  color: #2F2B28;
+  font-weight: 600;
+}
+.poster-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(47, 43, 40, 0.55);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28rpx;
+}
+.poster-dialog {
+  width: 100%;
+  max-width: 650rpx;
+  background: #FDFBF5;
+  border: 3rpx solid #2F2B28;
+  border-radius: 32rpx;
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.canvas-stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.poster-canvas {
+  width: 300px;
+  height: 430px;
+  border-radius: 20rpx;
+}
+.poster-actions {
+  width: 100%;
+  display: flex;
+  gap: 16rpx;
+}

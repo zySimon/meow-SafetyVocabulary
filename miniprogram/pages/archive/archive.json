@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "今天",
+  "usingComponents": {
+    "quick-fab": "/components/quick-fab/quick-fab",
+    "onboarding-modal": "/components/onboarding-modal/onboarding-modal"
+  }
+}

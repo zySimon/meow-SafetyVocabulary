@@ -1,0 +1,33 @@
+<view class="pet-card-box" wx:if="{{pet}}">
+  <!-- 顶部宠物圆头像（点击可上传真机照片更换头像）+ 品种体重提示 -->
+  <view class="top-row">
+    <view class="avatar-badge" bindtap="onChangeAvatar">
+      <image class="pet-round-avatar" src="{{resolvedAvatar}}" mode="aspectFill" />
+      <text class="avatar-edit-tip">换头像</text>
+    </view>
+    <view class="card-callout">
+      <text class="callout-line">{{pet.breed}} {{pet.weight_kg ? pet.weight_kg + 'kg' : ''}}</text>
+      <text class="callout-sub">{{pet.vaccine_status || '疫苗已齐'}}</text>
+    </view>
+  </view>
+
+  <view class="illustration-stage">
+    <image class="hero-cat" src="/assets/illustrations/scene_archive_box.png" mode="aspectFit" />
+  </view>
+
+  <view class="pet-meta-grid">
+    <view class="meta-pill">{{pet.name}}</view>
+    <view class="meta-pill" wx:if="{{pet.age_label}}">{{pet.age_label}}</view>
+    <view class="meta-pill" wx:if="{{pet.neutered !== null && pet.neutered !== undefined}}">{{pet.neutered ? '已绝育' : '未绝育'}}</view>
+  </view>
+
+  <view class="allergy-strip" wx:if="{{!publicView && (allergiesText || taboosText)}}">
+    <text class="allergy-title">过敏与禁忌：</text>
+    <text class="allergy-text">{{allergiesText || '暂无'}}{{taboosText ? ' ｜ 禁忌：' + taboosText : ''}}</text>
+  </view>
+
+  <view class="action-row">
+    <view class="poster-btn" bindtap="onSharePoster">生成分享名片</view>
+    <view class="cta-btn" bindtap="onExportPdf">导出就诊PDF →</view>
+  </view>
+</view>

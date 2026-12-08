@@ -1,0 +1,330 @@
+<view class="page-shell">
+  <!-- ===== 状态 1：极简九宫格 + 底部「宠物讨论组」特色入口卡 ===== -->
+  <block wx:if="{{!activeFeature}}">
+    <view class="flex-between">
+      <view>
+        <view class="journal-title">社区同城</view>
+        <text class="journal-subtitle">经验互助，收藏进档案</text>
+      </view>
+      <view class="pill-tag active" bindtap="openPostModal">+ 发帖</view>
+    </view>
+
+    <view class="filter-bar mt-24">
+      <view class="pill-tag {{hubFilter === 'all' ? 'active' : ''}}" data-val="all" bindtap="setHubFilter">全部</view>
+      <view class="pill-tag {{hubFilter === 'qa' ? 'active' : ''}}" data-val="qa" bindtap="setHubFilter">问答</view>
+      <view class="pill-tag {{hubFilter === 'local' ? 'active' : ''}}" data-val="local" bindtap="setHubFilter">同城</view>
+      <view class="pill-tag {{hubFilter === 'review' ? 'active' : ''}}" data-val="review" bindtap="setHubFilter">★测评</view>
+    </view>
+
+    <view class="sticker-grid mt-24">
+      <view
+        wx:for="{{visibleStickers}}"
+        wx:key="id"
+        class="sticker-tile {{item.color}}"
+        data-id="{{item.id}}"
+        bindtap="openFeature"
+      >
+        <text class="sticker-tag">{{item.tag}}</text>
+        <image class="sticker-img" src="{{item.img}}" mode="aspectFit" />
+        <text class="sticker-bot">{{item.title}}</text>
+      </view>
+    </view>
+
+    <!-- 底部专属特色入口：宠物讨论组（使用用户上传的双猫聊天插画） -->
+    <view class="discussion-banner mt-24" data-id="discussions" bindtap="openFeature">
+      <image class="disc-banner-img" src="/assets/illustrations/scene_discussion_group.jpg" mode="aspectFill" />
+      <view class="disc-banner-body">
+        <view class="flex-between">
+          <text class="disc-banner-title">宠物讨论组</text>
+          <text class="disc-banner-pill">加入 / 自建 →</text>
+        </view>
+        <text class="disc-banner-sub">金渐层 · 边牧 · 博美 · 同品种家长一起聊</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- ===== 状态 2：宠物讨论组列表 & 讨论组聊天详情 ===== -->
+  <block wx:elif="{{activeFeature.mode === 'discussions'}}">
+    <!-- 2-1. 单个讨论组聊天室 -->
+    <block wx:if="{{activeDiscussion}}">
+      <view class="flex-between mb-16">
+        <view class="pill-tag" bindtap="backToDiscussionList">‹ 返回讨论组</view>
+        <view class="pill-tag {{activeDiscussion.joined ? '' : 'active'}}" data-id="{{activeDiscussion.id}}" bindtap="toggleJoinDiscussion">
+          {{activeDiscussion.joined ? '✓ 已加入' : '+ 加入讨论组'}}
+        </view>
+      </view>
+
+      <view class="sketch-card disc-room-head">
+        <image class="disc-avatar-lg" src="{{activeDiscussion.resolvedAvatar}}" mode="aspectFill" />
+        <view style="flex:1;">
+          <view class="flex-row" style="gap:10rpx;">
+            <text class="post-title">{{activeDiscussion.name}}</text>
+            <text class="type-pill">{{activeDiscussion.breed_tag}}</text>
+          </view>
+          <text class="muted-text" style="display:block; margin-top:6rpx;">{{activeDiscussion.member_count}} 位家长 · {{activeDiscussion.description}}</text>
+        </view>
+      </view>
+
+      <view class="mt-24">
+        <view wx:for="{{discussionMessages}}" wx:key="id" class="sketch-card mb-16">
+          <view class="flex-between">
+            <view class="flex-row" style="gap:10rpx;">
+              <image class="author-avatar" src="{{item.resolvedAvatar}}" mode="aspectFill" />
+              <text style="font-weight:700; font-size:25rpx;">{{item.author_name}}</text>
+            </view>
+            <view class="save-exp-btn" data-id="{{item.id}}" bindtap="saveDiscussionMsgToPet">★ 收藏进档案</view>
+          </view>
+          <text class="post-content mt-16">{{item.content}}</text>
+          <image wx:if="{{item.resolvedImage}}" class="post-photo mt-16" src="{{item.resolvedImage}}" mode="aspectFill" />
+        </view>
+      </view>
+
+      <!-- 组内发言条 -->
+      <view class="sketch-card mt-16">
+        <view class="comment-input-row">
+          <input class="cmt-input" placeholder="在「{{activeDiscussion.name}}」聊两句..." value="{{discMsgDraft}}" bindinput="onDiscMsgInput" />
+          <view class="pill-tag" bindtap="chooseDiscMsgPhoto">图</view>
+          <view class="cmt-send" bindtap="sendDiscussionMessage">发送</view>
+        </view>
+        <image wx:if="{{discMsgImagePreview}}" class="post-photo mt-16" src="{{discMsgImagePreview}}" mode="aspectFill" />
+      </view>
+    </block>
+
+    <!-- 2-2. 宠物讨论组广场（加入已有 / 自建讨论组） -->
+    <block wx:else>
+      <view class="flex-between mb-16">
+        <view class="pill-tag" bindtap="backToHub">‹ 返回九宫格</view>
+        <view class="pill-tag active" bindtap="openCreateDiscModal">+ 创建讨论组</view>
+      </view>
+
+      <view class="disc-hero-card">
+        <image class="disc-hero-pic" src="/assets/illustrations/scene_discussion_group.jpg" mode="widthFix" />
+        <view class="disc-hero-caption">
+          <text class="feature-hero-title">宠物讨论组</text>
+          <text class="feature-hero-desc">金渐层、边牧、博美、布偶、柯基…按品种找同好，也可自建专属讨论组</text>
+        </view>
+      </view>
+
+      <input class="cmt-input mt-16" style="width:100%;" placeholder="搜索品种讨论组（如：金渐层 / 边牧 / 博美）" value="{{discSearch}}" bindinput="onDiscSearchInput" />
+
+      <view class="filter-bar mt-16">
+        <view class="pill-tag {{discSpeciesFilter === 'all' ? 'active' : ''}}" data-val="all" bindtap="setDiscFilter">全部</view>
+        <view class="pill-tag {{discSpeciesFilter === 'joined' ? 'active' : ''}}" data-val="joined" bindtap="setDiscFilter">我已加入</view>
+        <view class="pill-tag {{discSpeciesFilter === 'cat' ? 'active' : ''}}" data-val="cat" bindtap="setDiscFilter">猫咪</view>
+        <view class="pill-tag {{discSpeciesFilter === 'dog' ? 'active' : ''}}" data-val="dog" bindtap="setDiscFilter">狗狗</view>
+      </view>
+
+      <view class="mt-24">
+        <view wx:for="{{discussions}}" wx:key="id" class="sketch-card mb-16">
+          <view class="disc-item-row">
+            <image class="disc-avatar" src="{{item.resolvedAvatar}}" mode="aspectFill" data-id="{{item.id}}" bindtap="openDiscussionRoom" />
+            <view class="disc-item-info" data-id="{{item.id}}" bindtap="openDiscussionRoom">
+              <view class="flex-row" style="gap:10rpx;">
+                <text class="disc-item-name">{{item.name}}</text>
+                <text class="type-pill">{{item.breed_tag}}</text>
+              </view>
+              <text class="disc-item-desc">{{item.description}}</text>
+              <text class="muted-text">{{item.member_count}} 位家长 · {{item.message_count}} 条讨论</text>
+            </view>
+            <view class="pill-tag {{item.joined ? '' : 'active'}}" data-id="{{item.id}}" bindtap="toggleJoinDiscussion">
+              {{item.joined ? '已加入' : '+ 加入'}}
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <!-- ===== 状态 3：点击其他九宫格功能后的专属内容页 ===== -->
+  <block wx:else>
+    <view class="flex-between mb-16">
+      <view class="pill-tag" bindtap="backToHub">‹ 返回九宫格</view>
+      <view class="pill-tag active" wx:if="{{activeFeature.mode === 'posts' || activeFeature.mode === 'friendly'}}" bindtap="openPostModal">+ 发帖</view>
+    </view>
+
+    <view class="feature-hero {{activeFeature.color}}">
+      <image class="feature-hero-img" src="{{activeFeature.img}}" mode="aspectFit" />
+      <view style="flex:1;">
+        <text class="feature-hero-title">{{activeFeature.title}}</text>
+        <text class="feature-hero-desc">{{activeFeature.desc}}</text>
+      </view>
+    </view>
+
+    <view class="mt-24" wx:if="{{activeFeature.mode === 'posts' || activeFeature.mode === 'friendly' || activeFeature.mode === 'badges'}}">
+      <view class="sketch-card mb-24" wx:if="{{activeFeature.mode === 'badges'}}">
+        <text class="section-sub">{{currentPetName}} 的成长勋章进度</text>
+        <view class="badge-stats mt-16">
+          <view class="badge-stat-item tile-yellow">
+            <text class="badge-num">{{petStats.sticker_count}} 张</text>
+            <text class="muted-text">已点亮贴纸</text>
+          </view>
+          <view class="badge-stat-item tile-mint">
+            <text class="badge-num">{{petStats.record_count}} 条</text>
+            <text class="muted-text">累计档案记录</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:for="{{posts}}" wx:key="id" class="sketch-card mb-24">
+        <view class="flex-between">
+          <view class="flex-row" style="gap: 12rpx;">
+            <image class="author-avatar" src="{{item.resolvedAvatar || item.author_avatar}}" mode="aspectFill" />
+            <view>
+              <text style="font-weight:700; font-size:26rpx; display:block;">{{item.author_name}}</text>
+              <text class="muted-text">{{item.city_district || '养宠社区'}}</text>
+            </view>
+          </view>
+          <text class="type-pill">{{activeFeature.title}}</text>
+        </view>
+
+        <view class="pet-summary-chip mt-16" wx:if="{{item.pet_public_summary}}">
+          <text>关联档案：{{item.pet_public_summary.name}} · {{item.pet_public_summary.breed}} · {{item.pet_public_summary.weight_kg}}kg</text>
+        </view>
+
+        <text class="post-title mt-16">{{item.title}}</text>
+        <text class="post-content mt-16">{{item.content}}</text>
+        <view class="post-img-row mt-16" wx:if="{{item.resolvedImages && item.resolvedImages.length}}">
+          <image wx:for="{{item.resolvedImages}}" wx:for-item="pimg" wx:key="*this" class="post-photo" src="{{pimg}}" mode="aspectFill" />
+        </view>
+
+        <view class="disclaimer-box mt-16" wx:if="{{item.has_medical_tip}}">
+          <text>{{item.medical_disclaimer}}</text>
+        </view>
+
+        <view class="flex-between mt-16">
+          <text class="like-btn" data-id="{{item.id}}" bindtap="likePost">♡ 赞 {{item.likes_count}}</text>
+          <text class="muted-text">评论 {{item.comments.length}}</text>
+        </view>
+
+        <view class="comments-box mt-16" wx:if="{{item.comments.length}}">
+          <view wx:for="{{item.comments}}" wx:for-item="cmt" wx:key="id" class="comment-item">
+            <view class="flex-between">
+              <text style="font-weight:700; font-size:23rpx;">{{cmt.author_name}}</text>
+              <view class="save-exp-btn" data-id="{{cmt.id}}" bindtap="saveCommentToArchive">★ 收藏进档案备注</view>
+            </view>
+            <text class="cmt-text">{{cmt.content}}</text>
+          </view>
+        </view>
+
+        <view class="comment-input-row mt-16">
+          <input class="cmt-input" placeholder="分享你的养宠经验..." value="{{commentDrafts[item.id]}}" data-id="{{item.id}}" bindinput="onCommentInput" />
+          <view class="cmt-send" data-id="{{item.id}}" bindtap="submitComment">发送</view>
+        </view>
+      </view>
+
+      <view wx:if="{{posts.length === 0}}" class="sketch-card" style="text-align:center;">
+        <image style="width:240rpx; height:180rpx;" src="/assets/illustrations/scene_empty_state.png" mode="aspectFit" />
+        <text class="muted-text" style="display:block; margin-top:10rpx;">该板块暂无动态，点击右上角「+ 发帖」分享第一条经验吧！</text>
+      </view>
+    </view>
+
+    <view class="mt-24" wx:if="{{activeFeature.mode === 'local_all' || activeFeature.mode === 'events' || activeFeature.mode === 'friendly'}}">
+      <block wx:if="{{events.length && (activeFeature.mode === 'local_all' || activeFeature.mode === 'events')}}">
+        <text class="section-sub">同城线下活动（仅展示城市/区县）</text>
+        <view wx:for="{{events}}" wx:key="id" class="sketch-card mt-16" data-id="{{item.id}}" bindtap="openEventDetail">
+          <image class="event-hero-img mb-16" src="/assets/illustrations/scene_community.png" mode="aspectFit" />
+          <view class="flex-between">
+            <text class="event-city">{{item.city_district}}</text>
+            <text class="muted-text">{{item.participant_count}}/{{item.max_participants}} 宠已报名</text>
+          </view>
+          <text class="post-title mt-16">{{item.title}}</text>
+          <text class="muted-text" style="display:block; margin-top:8rpx;">时间：{{item.event_time}}</text>
+          <view class="disclaimer-box mt-16">安全提示：{{item.safety_tips}}</view>
+          <view class="sketch-cta-btn mt-16">查看详情 · 绑宠报名 / 打卡 →</view>
+        </view>
+      </block>
+
+      <block wx:if="{{groups.length && (activeFeature.mode === 'local_all' || activeFeature.mode === 'friendly')}}">
+        <text class="section-sub mt-24" style="display:block;">同城互助群与友好地图</text>
+        <view wx:for="{{groups}}" wx:key="id" class="sketch-row mt-16 flex-between">
+          <view style="flex:1; padding-right:16rpx;">
+            <text style="font-weight:700; font-size:27rpx; display:block;">{{item.name}}</text>
+            <text class="muted-text">{{item.city_district}} · {{item.member_count}} 位宠友</text>
+          </view>
+          <view class="pill-tag {{item.joined ? '' : 'active'}}" data-id="{{item.id}}" bindtap="toggleJoinGroup">
+            {{item.joined ? '已加入' : '+ 加入'}}
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <view class="mt-24" wx:if="{{activeFeature.mode === 'notes'}}">
+      <view wx:for="{{experienceNotes}}" wx:key="id" class="sketch-card mb-16">
+        <text class="type-pill">{{item.tag}} · 来自 {{item.source_author}}</text>
+        <text class="post-content mt-16">{{item.content}}</text>
+        <text class="muted-text mt-16" style="display:block;">已沉淀至「{{currentPetName}}」档案 · {{item.saved_at}}</text>
+      </view>
+      <view wx:if="{{experienceNotes.length === 0}}" class="sketch-card" style="text-align:center;">
+        <image style="width:240rpx; height:180rpx;" src="/assets/illustrations/scene_empty_state.png" mode="aspectFit" />
+        <text class="muted-text" style="display:block; margin-top:10rpx;">还没有收藏的经验备注，去「经验问答」评论区点收藏吧！</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 创建讨论组弹窗（支持自定义上传群头像 + 预设头像选择） -->
+  <view class="modal-mask" wx:if="{{showCreateDiscModal}}">
+    <view class="post-sheet">
+      <view class="flex-between mb-16">
+        <text style="font-weight:800; font-size:32rpx;">创建宠物讨论组</text>
+        <text class="muted-text" bindtap="closeCreateDiscModal">✕</text>
+      </view>
+
+      <!-- 自定义头像预览与上传 -->
+      <view class="disc-avatar-picker mb-16">
+        <image class="disc-avatar-lg" src="{{newDiscAvatarPreview}}" mode="aspectFill" />
+        <view style="flex:1;">
+          <view class="pill-tag tile-sky" bindtap="chooseCustomDiscAvatar">+ 上传自定义讨论组头像</view>
+          <view class="preset-row mt-16">
+            <image
+              wx:for="{{presetAvatars}}"
+              wx:key="*this"
+              class="preset-mini {{newDiscAvatar === item ? 'active' : ''}}"
+              src="{{item}}"
+              mode="aspectFill"
+              data-url="{{item}}"
+              bindtap="selectPresetDiscAvatar"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="filter-bar mb-16">
+        <view class="pill-tag {{newDiscSpecies === 'cat' ? 'active' : ''}}" data-species="cat" bindtap="selectDiscSpecies">猫咪</view>
+        <view class="pill-tag {{newDiscSpecies === 'dog' ? 'active' : ''}}" data-species="dog" bindtap="selectDiscSpecies">狗狗</view>
+        <view class="pill-tag {{newDiscSpecies === 'other' ? 'active' : ''}}" data-species="other" bindtap="selectDiscSpecies">小宠</view>
+      </view>
+
+      <input class="cmt-input mb-16" placeholder="讨论组名称（如：萨摩耶讨论组 / 美短讨论组）" value="{{newDiscName}}" data-field="newDiscName" bindinput="onCreateDiscInput" />
+      <input class="cmt-input mb-16" placeholder="品种标签（如：萨摩耶 / 银渐层）" value="{{newDiscBreed}}" data-field="newDiscBreed" bindinput="onCreateDiscInput" />
+      <textarea class="post-textarea" placeholder="讨论组简介（如：分享喂养、洗护与日常晒照）" value="{{newDiscDesc}}" data-field="newDiscDesc" bindinput="onCreateDiscInput" />
+      <view class="sketch-cta-btn mt-16" bindtap="submitCreateDiscussion">创建并加入讨论组 ★</view>
+    </view>
+  </view>
+
+  <!-- 发帖弹窗 -->
+  <view class="modal-mask" wx:if="{{showPostModal}}">
+    <view class="post-sheet">
+      <view class="flex-between mb-16">
+        <text style="font-weight:800; font-size:32rpx;">发布社区动态</text>
+        <text class="muted-text" bindtap="closePostModal">✕</text>
+      </view>
+      <view class="filter-bar mb-16">
+        <view class="pill-tag {{newPostType === 'qa' ? 'active' : ''}}" data-type="qa" bindtap="selectPostType">经验问答</view>
+        <view class="pill-tag {{newPostType === 'daily' ? 'active' : ''}}" data-type="daily" bindtap="selectPostType">驱虫打卡</view>
+        <view class="pill-tag {{newPostType === 'review' ? 'active' : ''}}" data-type="review" bindtap="selectPostType">好物测评</view>
+        <view class="pill-tag {{newPostType === 'help' ? 'active' : ''}}" data-type="help" bindtap="selectPostType">同城互助</view>
+      </view>
+      <input class="cmt-input mb-16" placeholder="标题（选填）" value="{{newPostTitle}}" data-field="newPostTitle" bindinput="onPostInput" />
+      <textarea class="post-textarea" placeholder="写下你的经验或问题（问答帖将自动挂载宠物公开档案摘要）" value="{{newPostContent}}" data-field="newPostContent" bindinput="onPostInput" />
+      <view class="flex-between mt-16">
+        <view class="pill-tag" bindtap="choosePostPhoto">+ 添加配图 ({{newPostImages.length}})</view>
+      </view>
+      <view class="post-img-row mt-16" wx:if="{{newPostPreviews.length}}">
+        <image wx:for="{{newPostPreviews}}" wx:key="*this" class="post-photo" src="{{item}}" mode="aspectFill" />
+      </view>
+      <view class="sketch-cta-btn mt-16" bindtap="submitNewPost">立即发布</view>
+    </view>
+  </view>
+
+  <onboarding-modal visible="{{showOnboarding}}" bind:close="onOnboardingClose" bind:created="onPetCreated" />
+</view>

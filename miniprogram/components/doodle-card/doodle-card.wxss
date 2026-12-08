@@ -1,0 +1,16 @@
+.doodle-card {
+  position: relative;
+  border-radius: 32rpx;
+  padding: 26rpx 28rpx;
+  background: #FFFFFF;
+}
+.doodle-card.with-border {
+  border: 2rpx solid #2F2B28;
+}
+.corner-flower {
+  position: absolute;
+  top: -14rpx;
+  right: 18rpx;
+  width: 42rpx;
+  height: 42rpx;
+}

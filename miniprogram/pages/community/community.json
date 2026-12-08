@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "社区同城",
+  "usingComponents": {
+    "onboarding-modal": "/components/onboarding-modal/onboarding-modal"
+  }
+}

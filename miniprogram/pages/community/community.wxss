@@ -1,0 +1,339 @@
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+}
+.sticker-tile {
+  border-radius: 28rpx;
+  padding: 24rpx 10rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 204rpx;
+}
+.hub-hint {
+  text-align: center;
+  padding: 12rpx 0;
+}
+.feature-hero {
+  border-radius: 30rpx;
+  border: 2rpx solid #2F2B28;
+  padding: 22rpx 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+.feature-hero-img {
+  width: 112rpx;
+  height: 98rpx;
+  flex-shrink: 0;
+}
+.feature-hero-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #2F2B28;
+}
+.feature-hero-desc {
+  display: block;
+  font-size: 23rpx;
+  color: #5A534D;
+  margin-top: 6rpx;
+  line-height: 1.4;
+}
+.badge-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+.badge-stat-item {
+  border-radius: 22rpx;
+  border: 2rpx solid #2F2B28;
+  padding: 18rpx;
+  text-align: center;
+}
+.badge-num {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 800;
+}
+/* 宠物讨论组特色入口卡与讨论室样式 */
+.discussion-banner {
+  background: #FFFDF8;
+  border: 2rpx solid #2F2B28;
+  border-radius: 30rpx;
+  padding: 18rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  box-shadow: 0 6rpx 0 #FCEEC3;
+}
+.disc-banner-img {
+  width: 172rpx;
+  height: 128rpx;
+  border-radius: 20rpx;
+  border: 2rpx solid #2F2B28;
+  flex-shrink: 0;
+}
+.disc-banner-body {
+  flex: 1;
+}
+.disc-banner-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #2F2B28;
+}
+.disc-banner-pill {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #FCEEC3;
+  border: 2rpx solid #2F2B28;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+.disc-banner-sub {
+  display: block;
+  font-size: 22rpx;
+  color: #7A746E;
+  margin-top: 10rpx;
+  line-height: 1.4;
+}
+.disc-hero-card {
+  background: #FFFDF8;
+  border: 2rpx solid #2F2B28;
+  border-radius: 28rpx;
+  overflow: hidden;
+}
+.disc-hero-pic {
+  width: 100%;
+  height: 280rpx;
+  display: block;
+}
+.disc-hero-caption {
+  padding: 18rpx 22rpx;
+  background: #FCEEC3;
+  border-top: 2rpx solid #2F2B28;
+}
+.disc-item-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+.disc-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  border: 2rpx solid #2F2B28;
+  background: #FDFBF5;
+  flex-shrink: 0;
+}
+.disc-avatar-lg {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  border: 2rpx solid #2F2B28;
+  background: #FDFBF5;
+  flex-shrink: 0;
+}
+.disc-item-info {
+  flex: 1;
+  min-width: 0;
+}
+.disc-item-name {
+  font-size: 28rpx;
+  font-weight: 800;
+}
+.disc-item-desc {
+  display: block;
+  font-size: 22rpx;
+  color: #5A534D;
+  margin: 6rpx 0;
+  line-height: 1.4;
+}
+.disc-room-head {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+.disc-avatar-picker {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #2F2B28;
+  border-radius: 24rpx;
+  padding: 16rpx;
+}
+.preset-row {
+  display: flex;
+  gap: 12rpx;
+}
+.preset-mini {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  border: 2rpx solid #DCD6CC;
+  background: #FDFBF5;
+}
+.preset-mini.active {
+  border-color: #2F2B28;
+  box-shadow: 0 0 0 4rpx #FCEEC3;
+}
+.sticker-tag {
+  font-size: 19rpx;
+  font-weight: 700;
+  color: #7A746E;
+}
+.sticker-img {
+  width: 96rpx;
+  height: 82rpx;
+  margin: 6rpx 0;
+}
+.sticker-bot {
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #2F2B28;
+}
+.author-avatar {
+  width: 68rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: #FDFBF5;
+  border: 2rpx solid #2F2B28;
+}
+.type-pill {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #D8E8FA;
+  font-size: 21rpx;
+  font-weight: 700;
+}
+.pet-summary-chip {
+  background: #DDF0DF;
+  border-radius: 18rpx;
+  padding: 10rpx 18rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+.post-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 800;
+}
+.post-content {
+  display: block;
+  font-size: 26rpx;
+  line-height: 1.55;
+  color: #2F2B28;
+}
+.post-img-row {
+  display: flex;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+.post-photo {
+  width: 156rpx;
+  height: 156rpx;
+  border-radius: 18rpx;
+  border: 2rpx solid #2F2B28;
+}
+.event-hero-img {
+  width: 100%;
+  height: 220rpx;
+  background: #FDFBF5;
+  border-radius: 22rpx;
+}
+.like-btn {
+  font-size: 24rpx;
+  font-weight: 700;
+}
+.comments-box {
+  background: #FDFBF5;
+  border-radius: 22rpx;
+  padding: 16rpx;
+}
+.comment-item {
+  padding: 10rpx 0;
+  border-bottom: 2rpx dashed #E6DFD3;
+}
+.comment-item:last-child {
+  border-bottom: none;
+}
+.save-exp-btn {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #FCEEC3;
+  border: 2rpx solid #2F2B28;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+.cmt-text {
+  display: block;
+  font-size: 24rpx;
+  color: #2F2B28;
+  margin-top: 8rpx;
+  line-height: 1.45;
+}
+.comment-input-row {
+  display: flex;
+  gap: 12rpx;
+}
+.cmt-input {
+  flex: 1;
+  background: #FDFBF5;
+  border: 2rpx solid #DCD6CC;
+  border-radius: 999rpx;
+  padding: 12rpx 22rpx;
+  font-size: 24rpx;
+}
+.cmt-send {
+  padding: 12rpx 26rpx;
+  border-radius: 999rpx;
+  background: #332E2B;
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+.section-sub {
+  font-size: 28rpx;
+  font-weight: 800;
+}
+.event-city {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: #DDF0DF;
+  border: 2rpx solid #2F2B28;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(47, 43, 40, 0.45);
+  z-index: 1200;
+  display: flex;
+  align-items: flex-end;
+}
+.post-sheet {
+  width: 100%;
+  background: #FDFBF5;
+  border-top-left-radius: 36rpx;
+  border-top-right-radius: 36rpx;
+  border-top: 3rpx solid #2F2B28;
+  padding: 32rpx 34rpx 52rpx;
+}
+.post-textarea {
+  width: 100%;
+  min-height: 180rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #2F2B28;
+  border-radius: 22rpx;
+  padding: 16rpx 20rpx;
+  font-size: 26rpx;
+}

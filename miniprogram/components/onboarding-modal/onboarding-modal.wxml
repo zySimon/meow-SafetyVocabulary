@@ -1,0 +1,53 @@
+<view class="modal-mask" wx:if="{{visible}}">
+  <view class="modal-sheet">
+    <view class="modal-head">
+      <text class="modal-title">30 秒生成宠物档案卡 ({{step}}/3)</text>
+      <text class="modal-close" bindtap="onClose">✕</text>
+    </view>
+
+    <!-- Step 1: 选品类与头像 -->
+    <view wx:if="{{step === 1}}">
+      <text class="step-label">第 1 步：选择毛孩子种类与手绘头像</text>
+      <view class="species-row">
+        <view class="species-pill {{species === 'cat' ? 'active' : ''}}" data-species="cat" bindtap="selectSpecies">猫咪</view>
+        <view class="species-pill {{species === 'dog' ? 'active' : ''}}" data-species="dog" bindtap="selectSpecies">狗狗</view>
+        <view class="species-pill {{species === 'other' ? 'active' : ''}}" data-species="other" bindtap="selectSpecies">小宠</view>
+      </view>
+      <view class="avatar-grid">
+        <view wx:for="{{avatars}}" wx:key="url" class="avatar-item {{avatar_url === item.url ? 'active' : ''}}" data-url="{{item.url}}" bindtap="selectAvatar">
+          <image class="avatar-img" src="{{item.url}}" mode="aspectFit" />
+          <text class="avatar-txt">{{item.label}}</text>
+        </view>
+      </view>
+      <view class="modal-btn" bindtap="nextStep">下一步 →</view>
+    </view>
+
+    <!-- Step 2: 名字与品种 -->
+    <view wx:if="{{step === 2}}">
+      <text class="step-label">第 2 步：告诉我们 TA 的名字和品种</text>
+      <input class="field-input" placeholder="宠物昵称（如：团子、豆包）" value="{{name}}" data-field="name" bindinput="onInput" />
+      <input class="field-input" placeholder="品种（如：金渐层、柯基）" value="{{breed}}" data-field="breed" bindinput="onInput" />
+      <view class="modal-actions">
+        <view class="modal-btn-outline" bindtap="prevStep">上一步</view>
+        <view class="modal-btn" bindtap="nextStep">下一步 →</view>
+      </view>
+    </view>
+
+    <!-- Step 3: 生日、体重与首条提醒 -->
+    <view wx:if="{{step === 3}}">
+      <text class="step-label">第 3 步：生日与体重（用于 AI 症状快查参考）</text>
+      <picker mode="date" value="{{birthday}}" bindchange="onDateChange">
+        <view class="field-input">生日：{{birthday}}</view>
+      </picker>
+      <input class="field-input" type="digit" placeholder="当前体重（kg，如 4.5）" value="{{weight_kg}}" data-field="weight_kg" bindinput="onInput" />
+      <view class="switch-row">
+        <text class="switch-txt">同步开启首条驱虫周期提醒</text>
+        <switch checked="{{create_first_reminder}}" color="#332E2B" bindchange="toggleReminder" />
+      </view>
+      <view class="modal-actions">
+        <view class="modal-btn-outline" bindtap="prevStep">上一步</view>
+        <view class="modal-btn" bindtap="submitCreate">{{submitting ? '生成中...' : '生成档案卡 ★'}}</view>
+      </view>
+    </view>
+  </view>
+</view>

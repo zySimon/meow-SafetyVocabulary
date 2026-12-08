@@ -1,0 +1,56 @@
+.city-badge {
+  display: inline-block;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  background: #DDF0DF;
+  border: 2rpx solid #2F2B28;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+.sec-head {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+.sec-body {
+  display: block;
+  font-size: 25rpx;
+  line-height: 1.55;
+}
+.parts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.part-chip {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #FCEEC3;
+  border: 2rpx solid #2F2B28;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+.photo-chip {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: #D8E8FA;
+  border: 2rpx solid #2F2B28;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+.note-input {
+  background: #FDFBF5;
+  border: 2rpx solid #2F2B28;
+  border-radius: 22rpx;
+  padding: 16rpx 20rpx;
+  font-size: 26rpx;
+}
+.done-banner {
+  background: #DDF0DF;
+  border: 2rpx solid #2F2B28;
+  border-radius: 26rpx;
+  padding: 24rpx;
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 700;
+}

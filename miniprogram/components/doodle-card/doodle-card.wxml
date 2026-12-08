@@ -1,0 +1,4 @@
+<view class="doodle-card {{bordered ? 'with-border' : ''}} {{bgClass}}">
+  <image wx:if="{{showFlower}}" class="corner-flower" src="/assets/mascot/yellow_flower.png" mode="aspectFit" />
+  <slot />
+</view>

@@ -1,0 +1,21 @@
+.triage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  border: 2rpx solid #2F2B28;
+}
+.dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+}
+.level-green { background: #E3F4E5; color: #256B33; }
+.level-green .dot { background: #256B33; }
+.level-amber { background: #FCEEC3; color: #8A5A00; }
+.level-amber .dot { background: #C47F00; }
+.level-red { background: #FFE2DF; color: #C62828; border-color: #C62828; }
+.level-red .dot { background: #C62828; }

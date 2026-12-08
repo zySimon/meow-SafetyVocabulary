@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "宠物档案卡",
+  "usingComponents": {
+    "pet-id-card": "/components/pet-id-card/pet-id-card"
+  }
+}

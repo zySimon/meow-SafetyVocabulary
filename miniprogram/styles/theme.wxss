@@ -1,0 +1,162 @@
+/* styles/theme.wxss - 绘本手账 × 毛绒线条猫 视觉变量 */
+page {
+  /* 纸张与基础层级 */
+  --bg-paper: #FDFBF5;            /* 绘本暖奶油纸底色 */
+  --bg-card: #FFFFFF;             /* 纯白手绘描边卡片 */
+  --color-ink: #2F2B28;           /* 炭黑手绘墨线 & 主文字 */
+  --color-ink-sub: #7A746E;       /* 柔和次要文字 */
+  --color-cta-bg: #332E2B;        /* 炭黑蜡笔主按钮背景 */
+  --color-cta-text: #FFFFFF;      /* 主按钮文字 */
+
+  /* 模板核心：6 色马卡龙柔雾色块（2x3 首页格子 & 3x3 贴纸卡） */
+  --tile-pink: #FADCD9;           /* 樱花粉 - 喂食/宠物友好 */
+  --tile-yellow: #FCEEC3;         /* 奶油黄 - 驱虫/打卡/免责卡 */
+  --tile-mint: #DDF0DF;           /* 薄荷绿 - 遛弯/同城 */
+  --tile-aqua: #D7EFEA;           /* 青柠蓝 - 排便观察 */
+  --tile-lavender: #E8DFF5;       /* 香芋紫 - 洗澡美容 */
+  --tile-sky: #D8E8FA;            /* 晴空蓝 - 拍下瞬间/问答 */
+
+  /* 风险分级色 */
+  --risk-green-bg: #E3F4E5;
+  --risk-green-ink: #256B33;
+  --risk-amber-bg: #FCEEC3;
+  --risk-amber-ink: #8A5A00;
+  --risk-red-bg: #FFE2DF;
+  --risk-red-ink: #C62828;
+
+  /* 强调装饰色 */
+  --accent-wave: #CFE3F7;         /* 标题下方浅蓝波浪装饰线 */
+  --accent-fab-blue: #9EC5EC;     /* 底部居中圆形 '+' 按钮色 */
+  --accent-flower: #F8D43A;       /* 小猫配套黄色四瓣花点缀 */
+
+  /* 轻手绘线条与圆角 */
+  --border-sketch: 2rpx solid #2F2B28;
+  --radius-tile: 36rpx;           /* 2x3 色块大圆角 */
+  --radius-row: 32rpx;            /* 列表项胶囊圆角 */
+  --radius-pill: 999rpx;
+
+  background-color: var(--bg-paper);
+  color: var(--color-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  box-sizing: border-box;
+}
+
+/* 页面安全区容器 */
+.page-shell {
+  min-height: 100vh;
+  background-color: var(--bg-paper);
+  padding: 28rpx 34rpx 190rpx;
+  box-sizing: border-box;
+}
+
+/* 顶部手账标题下方浅蓝波浪装饰 */
+.journal-title {
+  font-size: 48rpx;
+  font-weight: 800;
+  color: var(--color-ink);
+  display: inline-block;
+  border-bottom: 10rpx solid var(--accent-wave);
+  padding-bottom: 4rpx;
+  line-height: 1.2;
+}
+
+.journal-subtitle {
+  font-size: 26rpx;
+  color: var(--color-ink-sub);
+  margin-top: 12rpx;
+  display: block;
+}
+
+/* 炭黑手绘主按钮 */
+.sketch-cta-btn {
+  background: var(--color-cta-bg);
+  color: var(--color-cta-text);
+  border-radius: var(--radius-pill);
+  font-size: 30rpx;
+  font-weight: 600;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  box-shadow: 0 6rpx 0 rgba(47, 43, 40, 0.14);
+  transition: transform 0.12s ease;
+}
+
+.sketch-cta-btn:active {
+  transform: translateY(2rpx);
+}
+
+.sketch-outline-btn {
+  background: var(--bg-card);
+  color: var(--color-ink);
+  border: var(--border-sketch);
+  border-radius: var(--radius-pill);
+  font-size: 28rpx;
+  font-weight: 600;
+  height: 80rpx;
+  line-height: 76rpx;
+  text-align: center;
+}
+
+/* 轻描边卡片 / 列表行 */
+.sketch-row {
+  background: var(--bg-paper);
+  border: var(--border-sketch);
+  border-radius: var(--radius-row);
+  padding: 24rpx 28rpx;
+}
+
+.sketch-card {
+  background: var(--bg-card);
+  border: var(--border-sketch);
+  border-radius: var(--radius-tile);
+  padding: 28rpx;
+}
+
+/* 马卡龙柔雾色块通用类 */
+.tile-pink { background-color: var(--tile-pink); }
+.tile-yellow { background-color: var(--tile-yellow); }
+.tile-mint { background-color: var(--tile-mint); }
+.tile-aqua { background-color: var(--tile-aqua); }
+.tile-lavender { background-color: var(--tile-lavender); }
+.tile-sky { background-color: var(--tile-sky); }
+
+/* 底部 5 槽导航栏居中天蓝 '+' 按钮 */
+.tabbar-center-plus {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background: var(--accent-fab-blue);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6rpx 16rpx rgba(158, 197, 236, 0.45);
+}
+
+/* 胶囊标签 */
+.pill-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 8rpx 22rpx;
+  border-radius: var(--radius-pill);
+  font-size: 24rpx;
+  font-weight: 600;
+  border: var(--border-sketch);
+  background: var(--bg-card);
+  color: var(--color-ink);
+}
+
+.pill-tag.active {
+  background: var(--color-cta-bg);
+  color: var(--color-cta-text);
+}
+
+/* 黄色四瓣小花装饰 */
+.flower-dot {
+  display: inline-block;
+  width: 24rpx;
+  height: 24rpx;
+  background: var(--accent-flower);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4rpx rgba(248, 212, 58, 0.28);
+}

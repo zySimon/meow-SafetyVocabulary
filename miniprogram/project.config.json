@@ -1,0 +1,19 @@
+{
+  "description": "绘本宠档（毛孩子手账）一期微信小程序工程配置（支持直接导入 miniprogram 目录）",
+  "compileType": "miniprogram",
+  "libVersion": "3.4.0",
+  "appid": "touristappid",
+  "projectname": "pet-journal-miniapp",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "ignoreUploadUnusedFiles": true
+  },
+  "condition": {}
+}

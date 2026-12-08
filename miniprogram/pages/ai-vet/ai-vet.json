@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "AI症状快查",
+  "usingComponents": {
+    "triage-badge": "/components/triage-badge/triage-badge",
+    "onboarding-modal": "/components/onboarding-modal/onboarding-modal"
+  }
+}

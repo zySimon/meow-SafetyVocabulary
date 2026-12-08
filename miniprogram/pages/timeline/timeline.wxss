@@ -1,0 +1,131 @@
+.tab-pills, .cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+.cat-chip {
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #DCD6CC;
+  font-size: 24rpx;
+  color: #7A746E;
+}
+.cat-chip.on {
+  background: #FCEEC3;
+  border-color: #2F2B28;
+  color: #2F2B28;
+  font-weight: 700;
+}
+.month-divider {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin: 22rpx 0 18rpx;
+}
+.month-label {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #2F2B28;
+}
+.dashed-line {
+  flex: 1;
+  border-bottom: 3rpx dashed #B7AFA3;
+}
+.timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  background: #FDFBF5;
+}
+.row-cat-face {
+  width: 96rpx;
+  height: 82rpx;
+  flex-shrink: 0;
+}
+.row-body {
+  flex: 1;
+}
+.rec-date {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #2F2B28;
+}
+.rec-source-tag {
+  font-size: 20rpx;
+  background: #FCEEC3;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+}
+.rec-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2F2B28;
+  margin-top: 4rpx;
+}
+.rec-note {
+  display: block;
+  font-size: 23rpx;
+  color: #7A746E;
+  margin-top: 6rpx;
+  line-height: 1.45;
+}
+.rec-photos {
+  display: flex;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+.rec-photo-img {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid #2F2B28;
+}
+.weight-now {
+  background: #DDF0DF;
+  border: 2rpx solid #2F2B28;
+  border-radius: 999rpx;
+  padding: 6rpx 18rpx;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+.weight-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 280rpx;
+  padding: 20rpx 10rpx 8rpx;
+  background: #FDFBF5;
+  border-radius: 24rpx;
+}
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  width: 84rpx;
+}
+.bar-val {
+  font-size: 20rpx;
+  font-weight: 700;
+  margin-bottom: 6rpx;
+}
+.bar-track {
+  width: 34rpx;
+  height: 180rpx;
+  display: flex;
+  align-items: flex-end;
+}
+.bar-fill {
+  width: 100%;
+  background: #9EC5EC;
+  border: 2rpx solid #2F2B28;
+  border-radius: 14rpx 14rpx 6rpx 6rpx;
+}
+.bar-date {
+  font-size: 20rpx;
+  color: #7A746E;
+  margin-top: 8rpx;
+}

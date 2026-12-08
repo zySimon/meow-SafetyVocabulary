@@ -1,0 +1,46 @@
+{
+  "pages": [
+    "pages/archive/archive",
+    "pages/timeline/timeline",
+    "pages/community/community",
+    "pages/profile/profile",
+    "pages/pet-card/pet-card",
+    "pages/record-create/record-create",
+    "pages/ai-vet/ai-vet",
+    "pages/event-detail/event-detail"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#FDFBF5",
+    "navigationBarTitleText": "毛孩子手账",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FDFBF5"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#7A746E",
+    "selectedColor": "#2F2B28",
+    "backgroundColor": "#FDFBF5",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/archive/archive",
+        "text": "今天"
+      },
+      {
+        "pagePath": "pages/timeline/timeline",
+        "text": "成长档案"
+      },
+      {
+        "pagePath": "pages/community/community",
+        "text": "社区同城"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

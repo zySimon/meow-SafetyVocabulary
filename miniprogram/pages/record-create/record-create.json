@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "记一件小事",
+  "usingComponents": {
+    "onboarding-modal": "/components/onboarding-modal/onboarding-modal"
+  }
+}

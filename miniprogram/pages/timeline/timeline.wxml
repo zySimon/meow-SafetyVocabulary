@@ -1,0 +1,76 @@
+<view class="page-shell">
+  <view class="flex-between">
+    <view>
+      <view class="journal-title">成长档案</view>
+      <text class="journal-subtitle">点滴日常，都好好存着</text>
+    </view>
+    <view class="pill-tag" bindtap="openPetCard">档案卡 / PDF</view>
+  </view>
+
+  <!-- 视图切换：时间线 / 分类 / 体重趋势 -->
+  <view class="tab-pills mt-24">
+    <view class="pill-tag {{viewTab === 'timeline' ? 'active' : ''}}" data-tab="timeline" bindtap="switchViewTab">时间线</view>
+    <view class="pill-tag {{viewTab === 'category' ? 'active' : ''}}" data-tab="category" bindtap="switchViewTab">分类筛选</view>
+    <view class="pill-tag {{viewTab === 'weight' ? 'active' : ''}}" data-tab="weight" bindtap="switchViewTab">体重趋势</view>
+  </view>
+
+  <!-- 分类胶囊栏 -->
+  <view class="cat-pills mt-16" wx:if="{{viewTab === 'category'}}">
+    <view class="cat-chip {{category === 'all' ? 'on' : ''}}" data-cat="all" bindtap="switchCategory">全部</view>
+    <view class="cat-chip {{category === 'health' ? 'on' : ''}}" data-cat="health" bindtap="switchCategory">健康</view>
+    <view class="cat-chip {{category === 'care' ? 'on' : ''}}" data-cat="care" bindtap="switchCategory">照护</view>
+    <view class="cat-chip {{category === 'growth' ? 'on' : ''}}" data-cat="growth" bindtap="switchCategory">成长</view>
+    <view class="cat-chip {{category === 'expense' ? 'on' : ''}}" data-cat="expense" bindtap="switchCategory">消费</view>
+  </view>
+
+  <!-- 体重趋势可视化卡片 -->
+  <view class="sketch-card mt-24" wx:if="{{viewTab === 'weight'}}">
+    <view class="flex-between mb-16">
+      <text style="font-weight:800; font-size:30rpx;">{{currentPet.name}} 体重变化趋势</text>
+      <text class="weight-now">{{currentPet.weight_kg}} kg</text>
+    </view>
+    <view class="weight-bars">
+      <view wx:for="{{weightPoints}}" wx:key="date" class="bar-col">
+        <text class="bar-val">{{item.weight_kg}}</text>
+        <view class="bar-track">
+          <view class="bar-fill" style="height: {{item.barPct}}%;"></view>
+        </view>
+        <text class="bar-date">{{item.label}}</text>
+      </view>
+    </view>
+    <text class="muted-text mt-16" style="display:block;">每次在「记一件小事」或驱虫打卡填写体重，曲线会自动同步更新并写入就诊 PDF。</text>
+  </view>
+
+  <!-- 屏 5 核心：按年月虚线分组的横向日记条 -->
+  <view class="mt-24" wx:if="{{viewTab !== 'weight'}}">
+    <block wx:for="{{timelineGroups}}" wx:key="month">
+      <view class="month-divider">
+        <text class="month-label">{{item.month}}</text>
+        <view class="dashed-line"></view>
+      </view>
+
+      <view wx:for="{{item.records}}" wx:for-item="rec" wx:key="id" class="timeline-row sketch-row mb-16">
+        <image class="row-cat-face" src="{{rec.faceIcon}}" mode="aspectFit" />
+        <view class="row-body">
+          <view class="flex-between">
+            <text class="rec-date">{{rec.dateShort}}</text>
+            <text class="rec-source-tag">{{rec.sub_type}}</text>
+          </view>
+          <text class="rec-title">{{rec.title}}</text>
+          <text wx:if="{{rec.note}}" class="rec-note">{{rec.note}}</text>
+          <view class="rec-photos mt-16" wx:if="{{rec.resolvedPhotos && rec.resolvedPhotos.length}}">
+            <image wx:for="{{rec.resolvedPhotos}}" wx:for-item="ph" wx:key="*this" class="rec-photo-img" src="{{ph}}" mode="aspectFill" />
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view wx:if="{{timelineGroups.length === 0}}" class="sketch-card" style="text-align:center;">
+      <image style="width:260rpx; height:196rpx; margin-bottom:12rpx;" src="/assets/illustrations/scene_empty_state.png" mode="aspectFit" />
+      <text class="muted-text" style="display:block;">还没有记录哦，点击底部蓝色「+」按钮记下第一件小事吧！</text>
+    </view>
+  </view>
+
+  <quick-fab label="AI查病" bind:tapfab="openAiVet" />
+  <onboarding-modal visible="{{showOnboarding}}" bind:close="onOnboardingClose" bind:created="onPetCreated" />
+</view>

@@ -1,0 +1,4 @@
+<view class="quick-fab" bindtap="onTap">
+  <image class="fab-cat" src="/assets/mascot/cat_face_vaccine.png" mode="aspectFit" />
+  <text class="fab-label">{{label}}</text>
+</view>

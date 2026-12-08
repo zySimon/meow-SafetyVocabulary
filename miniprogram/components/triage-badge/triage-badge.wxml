@@ -1,0 +1,4 @@
+<view class="triage-badge level-{{riskLevel}}">
+  <text class="dot"></text>
+  <text>{{riskLabel}}</text>
+</view>

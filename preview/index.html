@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>毛孩子手账（绘本宠档）· 一期真机交互预览</title>
+  <link rel="stylesheet" href="/preview-static/styles.css" />
+</head>
+<body>
+  <!-- 外置评测快捷切换栏（8屏一键直达 + 游客冷启动模拟） -->
+  <div class="stage-toolbar">
+    <div class="stage-brand">
+      <img src="/assets/mascot/cat_face_happy.png" alt="logo" />
+      <span>毛孩子手账 · Phase 1 实时联调预览</span>
+    </div>
+    <div class="screen-switcher" id="screenSwitcher">
+      <button class="sw-btn" data-screen="pet-card">屏1 档案卡</button>
+      <button class="sw-btn active" data-screen="today">屏2 今天</button>
+      <button class="sw-btn" data-screen="record">屏3 记小事</button>
+      <button class="sw-btn" data-screen="ai-vet">屏4 AI快查</button>
+      <button class="sw-btn" data-screen="timeline">屏5 成长档案</button>
+      <button class="sw-btn" data-screen="ai-result">屏6 AI结果</button>
+      <button class="sw-btn" data-screen="community">屏7 社区同城</button>
+      <button class="sw-btn" data-screen="profile">屏8 我的</button>
+      <button class="sw-btn" id="guestModeBtn" title="体验未建档游客逛社区 + 3步建档闭环">游客模式: 关</button>
+    </div>
+  </div>
+
+  <!-- 真机画框 -->
+  <div class="phone-frame" id="phoneFrame">
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0.5" y="6.5" width="2.5" height="4" rx="0.8" fill="#2F2B28"/><rect x="4.5" y="4.5" width="2.5" height="6" rx="0.8" fill="#2F2B28"/><rect x="8.5" y="2.5" width="2.5" height="8" rx="0.8" fill="#2F2B28"/><rect x="12.5" y="0.5" width="2.5" height="10" rx="0.8" fill="#2F2B28"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x="0.8" y="0.8" width="18" height="9.4" rx="2.5" stroke="#2F2B28" stroke-width="1.4"/><rect x="2.6" y="2.6" width="14.4" height="5.8" rx="1.2" fill="#2F2B28"/><rect x="20" y="3.5" width="1.6" height="4" rx="0.8" fill="#2F2B28"/></svg>
+      </div>
+    </div>
+
+    <div class="toast-banner" id="toastBanner"></div>
+
+    <!-- 主内容渲染区 -->
+    <main class="screen-body" id="screenRoot"></main>
+
+    <!-- 弹窗挂载层 -->
+    <div id="modalRoot"></div>
+
+    <!-- 5 槽自定义底部导航栏 -->
+    <nav class="bottom-tabbar" id="bottomTabbar">
+      <button class="tab-btn active" data-tab="today">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>
+        <span>今天</span>
+      </button>
+      <button class="tab-btn" data-tab="timeline">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/></svg>
+        <span>成长档案</span>
+      </button>
+      <button class="tab-plus-btn" id="centerPlusBtn" aria-label="记一件小事">+</button>
+      <button class="tab-btn" data-tab="community">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.6 5.4 6 .8-4.3 4.2 1 5.9L12 16.7l-5.3 2.8 1-5.9-4.3-4.2 6-.8L12 3.2z"/></svg>
+        <span>社区同城</span>
+      </button>
+      <button class="tab-btn" data-tab="profile">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="/preview-static/app.js"></script>
+</body>
+</html>

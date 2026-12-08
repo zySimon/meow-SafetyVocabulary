@@ -1,0 +1,27 @@
+<view class="tabbar-wrap">
+  <view class="tabbar-item {{selected === 0 ? 'active' : ''}}" data-index="0" data-path="/pages/archive/archive" bindtap="switchTab">
+    <text class="tab-ico">⌂</text>
+    <text class="tab-txt">今天</text>
+  </view>
+
+  <view class="tabbar-item {{selected === 1 ? 'active' : ''}}" data-index="1" data-path="/pages/timeline/timeline" bindtap="switchTab">
+    <text class="tab-ico">▤</text>
+    <text class="tab-txt">成长档案</text>
+  </view>
+
+  <view class="tabbar-center-wrap" bindtap="openRecordCreate">
+    <view class="tabbar-center-plus">
+      <text class="plus-glyph">+</text>
+    </view>
+  </view>
+
+  <view class="tabbar-item {{selected === 2 ? 'active' : ''}}" data-index="2" data-path="/pages/community/community" bindtap="switchTab">
+    <text class="tab-ico">☆</text>
+    <text class="tab-txt">社区同城</text>
+  </view>
+
+  <view class="tabbar-item {{selected === 3 ? 'active' : ''}}" data-index="3" data-path="/pages/profile/profile" bindtap="switchTab">
+    <text class="tab-ico">☺</text>
+    <text class="tab-txt">我的</text>
+  </view>
+</view>

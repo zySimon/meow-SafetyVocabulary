@@ -1,0 +1,112 @@
+<view class="page-shell">
+  <!-- 顶部多宠胶囊切换 + 档案卡入口 -->
+  <view class="flex-between mb-16">
+    <scroll-view scroll-x class="pet-pills-scroll">
+      <view class="pet-pills-row">
+        <view
+          wx:for="{{pets}}"
+          wx:key="id"
+          class="pet-pill {{currentPet && currentPet.id === item.id ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="switchPet"
+        >
+          <text>{{item.name}} · {{item.breed}}</text>
+        </view>
+        <view wx:if="{{pets.length === 0}}" class="pet-pill active" bindtap="openPetCard">+ 30秒建档</view>
+      </view>
+    </scroll-view>
+    <view class="card-entry-chip" bindtap="openPetCard">档案卡</view>
+  </view>
+
+  <!-- 屏 2 核心头图：日期 + 今天 + 探头小猫对话气泡 -->
+  <view class="today-hero">
+    <view class="hero-left">
+      <text class="date-label">{{dateText}}</text>
+      <view class="journal-title">今天</view>
+    </view>
+
+    <view class="hero-right" bindtap="onTapPeekingCat">
+      <view class="speech-bubble {{showCatBubble ? 'show' : ''}}">喵，今天过的怎么样？</view>
+      <image class="peeking-cat {{showCatBubble ? 'bounce' : ''}}" src="/assets/mascot/cat_peeking.png" mode="aspectFit" />
+    </view>
+  </view>
+
+  <!-- 2×3 马卡龙柔雾功能块 -->
+  <view class="tiles-grid">
+    <view
+      wx:for="{{tiles}}"
+      wx:key="id"
+      class="macaron-tile {{item.color}}"
+      data-category="{{item.category}}"
+      data-subtype="{{item.subType}}"
+      bindtap="onTapTile"
+    >
+      <image class="tile-hand-icon" src="{{item.img}}" mode="aspectFit" />
+      <text class="tile-label">{{item.label}}</text>
+    </view>
+  </view>
+
+  <!-- AI 症状快查直达条 -->
+  <view class="ai-strip sketch-row mt-24 flex-between" bindtap="openAiVet">
+    <view class="flex-row" style="gap: 16rpx;">
+      <image class="ai-mini-cat" src="/assets/illustrations/scene_ai_vet.png" mode="aspectFit" />
+      <view>
+        <text class="ai-strip-title">AI 症状快查 · 关联档案</text>
+        <text class="muted-text" style="display:block;">软便 / 呕吐 / 红疹 5 秒分级建议</text>
+      </view>
+    </view>
+    <text class="arrow-ink">→</text>
+  </view>
+
+  <!-- 今日提醒手绘便签卡 -->
+  <view class="reminder-note mt-24" wx:if="{{nextReminder}}" bindtap="openCompleteModal">
+    <view class="note-content">
+      <view class="flex-row" style="gap: 12rpx;">
+        <text class="note-kicker">{{nextReminder.status === 'overdue' ? '逾期补录提醒：' : '今日提醒：'}}</text>
+        <text wx:if="{{overdueCount > 0}}" class="overdue-pill">逾期 {{overdueCount}}</text>
+      </view>
+      <text class="note-main">{{nextReminder.title}} {{nextReminder.timeLabel}}</text>
+      <text class="note-sub">点此一键打卡完成 · 自动推算下期</text>
+    </view>
+    <image class="note-flower" src="/assets/icons/daily_deworm.png" mode="aspectFit" />
+  </view>
+
+  <view class="reminder-note mt-24" wx:else bindtap="openPetCard">
+    <view class="note-content">
+      <text class="note-kicker">今日待办已全部完成</text>
+      <text class="note-main">点底部 + 记下毛孩子今日小事</text>
+    </view>
+    <image class="note-empty-img" src="/assets/illustrations/scene_empty_state.png" mode="aspectFit" />
+  </view>
+
+  <!-- 提醒 3 步快速完成弹窗 -->
+  <view class="modal-mask" wx:if="{{showCompleteModal}}">
+    <view class="modal-card">
+      <view class="flex-between mb-16">
+        <text class="modal-title">打卡完成 · {{nextReminder.title}}</text>
+        <text class="muted-text" bindtap="closeCompleteModal">✕</text>
+      </view>
+      <input class="sketch-input" placeholder="药名/项目备注（如：海乐妙 1片）" value="{{completeMedName}}" data-field="completeMedName" bindinput="onFieldInput" />
+      <input class="sketch-input" type="digit" placeholder="顺手记体重 kg（可选）" value="{{completeWeight}}" data-field="completeWeight" bindinput="onFieldInput" />
+      <input class="sketch-input" placeholder="一句话补充（选填）" value="{{completeNote}}" data-field="completeNote" bindinput="onFieldInput" />
+
+      <view class="toggle-line">
+        <text>同步发社区晒打卡</text>
+        <switch checked="{{completeSyncPost}}" color="#332E2B" bindchange="onToggleSyncPost" />
+      </view>
+      <view class="toggle-line" wx:if="{{completeSyncPost}}">
+        <text>隐藏价格与病历明细（推荐默认开启）</text>
+        <switch checked="{{completeHideSensitive}}" color="#332E2B" bindchange="onToggleHideSensitive" />
+      </view>
+
+      <view class="sketch-cta-btn mt-16" bindtap="submitCompleteReminder">确认完成并推算下期 (+30天)</view>
+      <view class="flex-row mt-16" style="gap: 16rpx;">
+        <view class="sketch-outline-btn" style="flex:1;" bindtap="snoozeReminder">延后 1 小时</view>
+        <view class="sketch-outline-btn" style="flex:1;" bindtap="skipReminder">跳过本次</view>
+      </view>
+    </view>
+  </view>
+
+  <quick-fab label="AI查病" bind:tapfab="openAiVet" />
+  <onboarding-modal visible="{{showOnboarding}}" bind:close="onOnboardingClose" bind:created="onPetCreated" />
+</view>

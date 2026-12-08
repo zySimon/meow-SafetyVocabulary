@@ -1,0 +1,23 @@
+.quick-fab {
+  position: fixed;
+  right: 28rpx;
+  bottom: 152rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  background: #FCEEC3;
+  border: 2rpx solid #2F2B28;
+  border-radius: 999rpx;
+  padding: 12rpx 22rpx 12rpx 14rpx;
+  box-shadow: 0 6rpx 16rpx rgba(47, 43, 40, 0.14);
+  z-index: 90;
+}
+.fab-cat {
+  width: 48rpx;
+  height: 44rpx;
+}
+.fab-label {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #2F2B28;
+}

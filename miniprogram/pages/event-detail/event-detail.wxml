@@ -1,0 +1,57 @@
+<view class="page-shell" wx:if="{{event}}">
+  <image style="width:100%; height:250rpx; background:#FDFBF5; border-radius:28rpx; margin-bottom:16rpx;" src="/assets/illustrations/scene_community.png" mode="aspectFit" />
+  <view class="city-badge">{{event.city_district}} · 隐私定位仅展区县</view>
+  <view class="journal-title mt-16">{{event.title}}</view>
+  <text class="journal-subtitle">活动时间：{{event.event_time}}</text>
+
+  <view class="sketch-card mt-24">
+    <text class="sec-head">活动介绍</text>
+    <text class="sec-body mt-16">{{event.description}}</text>
+    <text class="muted-text mt-16" style="display:block;">集合指引：{{event.venue_hint}}</text>
+  </view>
+
+  <view class="sketch-card mt-24">
+    <text class="sec-head">携带宠物要求</text>
+    <text class="sec-body mt-16">{{event.pet_requirements}}</text>
+  </view>
+
+  <view class="disclaimer-box mt-24">
+    <text style="font-weight:800; display:block;">同城线下安全提示</text>
+    <text style="display:block; margin-top:6rpx;">{{event.safety_tips}}</text>
+  </view>
+
+  <view class="sketch-card mt-24">
+    <text class="sec-head">已报名毛孩子 ({{event.participant_count}}/{{event.max_participants}})</text>
+    <view class="parts-row mt-16" wx:if="{{event.participants.length}}">
+      <view wx:for="{{event.participants}}" wx:key="id" class="part-chip">
+        <text>{{item.pet_name}}({{item.pet_breed}}){{item.checked_in ? ' ✓已打卡' : ''}}</text>
+      </view>
+    </view>
+    <text wx:else class="muted-text mt-16" style="display:block;">快来做第一只报名的毛孩子吧！</text>
+  </view>
+
+  <!-- 绑宠报名 -->
+  <view wx:if="{{!isRegistered}}" class="sketch-cta-btn mt-24" bindtap="handleRegister">
+    绑宠报名（自动设活动前 2h 提醒）
+  </view>
+
+  <!-- 现场拍照打卡 -->
+  <view class="sketch-card mt-24" wx:if="{{!isCheckedIn}}">
+    <view class="flex-between mb-16">
+      <text class="sec-head">现场活动打卡</text>
+      <text class="photo-chip" bindtap="chooseCheckinPhoto">{{checkinPhoto ? '✓ 已选打卡照' : '+ 上传现场照'}}</text>
+    </view>
+    <input class="note-input" value="{{checkinNote}}" bindinput="onNoteInput" placeholder="写一句现场感受..." />
+    <view class="flex-between mt-16">
+      <text style="font-size:25rpx;">同步发社区打卡帖（仅展示区县）</text>
+      <switch checked="{{syncToPost}}" color="#332E2B" bindchange="onToggleSync" />
+    </view>
+    <view class="sketch-cta-btn mt-24" bindtap="handleCheckin">立即现场打卡 · 写入成长记录</view>
+  </view>
+
+  <view wx:else class="done-banner mt-24">
+    <text>✓ 本场活动已打卡完成，记录已沉淀至「成长档案」！</text>
+  </view>
+
+  <onboarding-modal visible="{{showOnboarding}}" bind:close="onOnboardingClose" bind:created="onPetCreated" />
+</view>

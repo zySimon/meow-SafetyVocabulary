@@ -1,0 +1,56 @@
+/* miniprogram/app.wxss */
+@import "./styles/theme.wxss";
+
+view, text, scroll-view, button, input, textarea {
+  box-sizing: border-box;
+}
+
+button::after {
+  border: none;
+}
+
+.flex-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.mt-16 { margin-top: 16rpx; }
+.mt-24 { margin-top: 24rpx; }
+.mt-32 { margin-top: 32rpx; }
+.mb-16 { margin-bottom: 16rpx; }
+.mb-24 { margin-bottom: 24rpx; }
+
+.muted-text {
+  color: var(--color-ink-sub);
+  font-size: 24rpx;
+}
+
+.disclaimer-box {
+  background: var(--tile-yellow);
+  border-radius: 24rpx;
+  padding: 20rpx 24rpx;
+  font-size: 23rpx;
+  line-height: 1.55;
+  color: var(--color-ink);
+}
+
+.red-alert-banner {
+  background: var(--risk-red-bg);
+  border: 3rpx solid var(--risk-red-ink);
+  border-radius: 24rpx;
+  padding: 22rpx 24rpx;
+  color: var(--risk-red-ink);
+}

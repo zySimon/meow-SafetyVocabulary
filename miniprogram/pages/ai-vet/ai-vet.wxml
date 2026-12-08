@@ -1,0 +1,142 @@
+<view class="page-shell">
+  <!-- 手账风 AI 分析加载动画弹层（使用 scene_ai_vet.png） -->
+  <view class="ai-loading-mask" wx:if="{{analyzing}}">
+    <view class="ai-loading-card">
+      <image class="ai-loading-img" src="/assets/illustrations/scene_ai_vet.png" mode="aspectFit" />
+      <text class="ai-loading-title">小猫健康助手正在结合档案分析…</text>
+      <text class="muted-text" style="display:block; margin-top:8rpx;">已自动带入品种、体重、免疫与过敏禁忌上下文</text>
+    </view>
+  </view>
+
+  <!-- ===== 屏 4：AI 症状快查输入页 ===== -->
+  <block wx:if="{{step === 'input'}}">
+    <view class="header-center">
+      <view class="journal-title">AI症状快查</view>
+      <text class="journal-subtitle">关联档案，不用全网乱搜</text>
+    </view>
+
+    <!-- 自动注入宠物档案上下文提示条 -->
+    <view class="context-bar mt-16" wx:if="{{currentPet}}">
+      <text class="ctx-name">已绑定：{{currentPet.name}} · {{currentPet.breed}} · {{currentPet.weight_kg}}kg</text>
+      <text class="ctx-sub" wx:if="{{allergiesText}}">过敏史自动带入：{{allergiesText}}</text>
+    </view>
+
+    <!-- 2×3 手绘症状小猫宫格 -->
+    <view class="symptom-grid mt-24">
+      <view
+        wx:for="{{symptomCards}}"
+        wx:key="key"
+        class="symptom-card {{selectedMap[item.key] ? 'active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="toggleSymptom"
+      >
+        <image class="symptom-img" src="{{item.img}}" mode="aspectFit" />
+        <text class="symptom-name">{{item.label}}</text>
+      </view>
+    </view>
+
+    <!-- 底部拍图/文字输入框 -->
+    <view class="input-capsule mt-24">
+      <input
+        class="symptom-input"
+        placeholder="拍图或写两句症状"
+        value="{{textDesc}}"
+        bindinput="onTextInput"
+      />
+      <image class="cam-icon-img" src="/assets/icons/daily_photo.png" mode="aspectFit" bindtap="choosePhoto" />
+    </view>
+
+    <view class="photo-thumbs mt-16" wx:if="{{photoPreviews.length}}">
+      <image wx:for="{{photoPreviews}}" wx:key="*this" class="ai-thumb" src="{{item}}" mode="aspectFill" />
+    </view>
+
+    <text class="disclaimer-tiny mt-16">*仅供参考，不替代执业兽医诊断</text>
+
+    <view class="sketch-cta-btn mt-16" bindtap="submitAnalysis">
+      {{analyzing ? 'AI 分析中...' : 'AI立即分析 ★'}}
+    </view>
+
+    <!-- 历史问诊记录 -->
+    <view class="mt-32" wx:if="{{history.length}}">
+      <text class="hist-title">历史快查记录</text>
+      <view
+        wx:for="{{history}}"
+        wx:key="id"
+        class="sketch-row mt-16 flex-between"
+        data-index="{{index}}"
+        bindtap="openHistoryItem"
+      >
+        <view>
+          <text style="font-weight:700; font-size:27rpx; display:block;">{{item.result.headline}}</text>
+          <text class="muted-text">{{item.created_at}}</text>
+        </view>
+        <triage-badge riskLevel="{{item.risk_level}}" riskLabel="{{item.result.risk_label}}" />
+      </view>
+    </view>
+  </block>
+
+  <!-- ===== 屏 6：AI 分析结果页 ===== -->
+  <block wx:if="{{step === 'result' && triageLog}}">
+    <!-- 顶部按 green/amber/red 动态切换状态色条 -->
+    <view class="status-top-strip strip-{{triageLog.risk_level}}">
+      <text>{{triageLog.result.risk_label}} · {{triageLog.result.is_fallback ? '档案规则引擎初筛' : '多模态视觉AI初筛'}}</text>
+    </view>
+
+    <view class="flex-between mb-16 mt-16">
+      <text class="back-link" bindtap="backToInput">← 重新快查</text>
+      <text class="muted-text">{{triageLog.created_at}}</text>
+    </view>
+
+    <view class="journal-title">AI分析结果</view>
+
+    <!-- 红线高危紧急送医横幅（仅 risk_level === 'red' 时强显） -->
+    <view class="red-alert-banner mt-24" wx:if="{{triageLog.risk_level === 'red'}}">
+      <text style="font-weight:800; font-size:30rpx; display:block;">紧急送医红线预警</text>
+      <text style="font-size:24rpx; display:block; margin-top:8rpx;">检测到高危症状信号，请勿尝试居家偏方，立即前往附近 24 小时宠物医院急诊！</text>
+      <view class="er-btn mt-16" bindtap="openExportPdf">立即查看/导出就诊 PDF →</view>
+    </view>
+
+    <!-- 大图手绘 AI 听诊助手头图框（新版 scene_ai_vet.png） -->
+    <view class="result-art-frame mt-24">
+      <image class="pillow-cat" src="/assets/illustrations/scene_ai_vet.png" mode="aspectFit" />
+    </view>
+
+    <view class="photo-thumbs mt-16" wx:if="{{triageLog.resolvedPhotos && triageLog.resolvedPhotos.length}}">
+      <image wx:for="{{triageLog.resolvedPhotos}}" wx:key="*this" class="ai-thumb" src="{{item}}" mode="aspectFill" />
+    </view>
+
+    <view class="result-headline-wrap mt-24">
+      <triage-badge riskLevel="{{triageLog.risk_level}}" riskLabel="{{triageLog.result.risk_label}}" />
+      <text class="result-headline mt-16">{{triageLog.result.headline}}</text>
+      <text class="muted-text" style="display:block; margin-top:6rpx;">
+        {{triageLog.pet_snapshot.breed}} · {{triageLog.pet_snapshot.weight_kg}}kg · {{triageLog.pet_snapshot.age_label}}
+      </text>
+    </view>
+
+    <!-- 奶油黄综合建议与强免责卡 -->
+    <view class="advice-yellow-card mt-24">
+      <text class="adv-subhead">可能原因</text>
+      <text wx:for="{{triageLog.result.possible_causes}}" wx:key="*this" class="adv-line">• {{item}}</text>
+
+      <text class="adv-subhead mt-16">可执行观察 / 护理步骤</text>
+      <text wx:for="{{triageLog.result.home_care_steps}}" wx:key="*this" class="adv-line">{{index + 1}}. {{item}}</text>
+
+      <text class="adv-subhead mt-16" style="color:#C62828;">立即送医红旗信号</text>
+      <text wx:for="{{triageLog.result.red_flags}}" wx:key="*this" class="adv-line" style="color:#C62828;">{{item}}</text>
+
+      <text class="adv-disclaimer mt-16">{{triageLog.result.disclaimer}}</text>
+    </view>
+
+    <!-- 底部双炭黑主按钮：存入健康档案 / 设复查提醒 -->
+    <view class="dual-cta mt-24">
+      <view class="sketch-cta-btn" style="flex:1;" bindtap="handleSaveRecord">
+        {{savedRecordDone ? '✓ 已存入健康档案' : '存入健康档案'}}
+      </view>
+      <view class="sketch-cta-btn" style="flex:1;" bindtap="handleCreateReminder">
+        {{savedReminderDone ? '✓ 已设复查提醒' : '设复查提醒 (' + triageLog.result.suggested_followup_hours + 'h)'}}
+      </view>
+    </view>
+  </block>
+
+  <onboarding-modal visible="{{showOnboarding}}" bind:close="onOnboardingClose" bind:created="onPetCreated" />
+</view>

@@ -1,0 +1,49 @@
+<view class="page-shell">
+  <view class="journal-title">宠物档案卡</view>
+  <text class="journal-subtitle">把毛孩子的日常好好存着</text>
+
+  <!-- 完整档案 / 对外名片预览切换 -->
+  <view class="mode-switch mt-24">
+    <view class="pill-tag {{viewMode === 'owner' ? 'active' : ''}}" data-mode="owner" bindtap="switchView">完整档案（就诊用）</view>
+    <view class="pill-tag {{viewMode === 'public' ? 'active' : ''}}" data-mode="public" bindtap="switchView">对外公开名片预览</view>
+  </view>
+
+  <pet-id-card
+    wx:if="{{pet}}"
+    pet="{{viewMode === 'owner' ? pet : publicPreview}}"
+    publicView="{{viewMode === 'public'}}"
+    bind:exportpdf="handleExportPdf"
+    bind:shareposter="handleSharePoster"
+    bind:changeavatar="handleChangeAvatar"
+  />
+
+  <!-- 名片公开字段精细控制 -->
+  <view class="sketch-card mt-24" wx:if="{{pet}}">
+    <text class="section-head">对外名片公开字段开关</text>
+    <text class="muted-text" style="display:block; margin-top:6rpx;">生成分享名片或社区问答发帖时仅展示已勾选字段，病历与费用明细自动隐藏</text>
+    <view class="field-tags mt-16">
+      <view
+        wx:for="{{fieldOptions}}"
+        wx:key="key"
+        class="field-chip {{publicFieldsMap[item.key] ? 'on' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="toggleField"
+      >
+        <text>{{publicFieldsMap[item.key] ? '✓ ' : '+ '}}{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 海报预览与保存相册弹窗（Canvas 2D 直接在可见弹窗中绘制，兼容全版本开发者工具与真机） -->
+  <view class="poster-mask" wx:if="{{showPosterModal}}">
+    <view class="poster-dialog">
+      <view class="canvas-stage">
+        <canvas type="2d" id="sharePosterCanvas" class="poster-canvas"></canvas>
+      </view>
+      <view class="poster-actions mt-16">
+        <view class="sketch-outline-btn" style="flex:1;" bindtap="closePosterModal">关闭</view>
+        <view class="sketch-cta-btn" style="flex:1.4;" bindtap="savePosterToAlbum">保存名片到相册</view>
+      </view>
+    </view>
+  </view>
+</view>

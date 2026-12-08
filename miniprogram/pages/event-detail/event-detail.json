@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "同城活动详情",
+  "usingComponents": {
+    "onboarding-modal": "/components/onboarding-modal/onboarding-modal"
+  }
+}

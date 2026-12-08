@@ -1,0 +1,78 @@
+<view class="page-shell">
+  <view class="header-center">
+    <view class="journal-title">记一件小事</view>
+    <text class="journal-subtitle">照片优先，自动沉淀档案</text>
+  </view>
+
+  <!-- 屏 3 核心：5 行极简手绘描边列表 -->
+  <view class="rows-stack mt-24">
+    <view
+      wx:for="{{rows}}"
+      wx:key="id"
+      class="sketch-row record-row {{activeRow === item.id ? 'selected' : ''}}"
+      data-id="{{item.id}}"
+      data-category="{{item.category}}"
+      data-subtype="{{item.subType}}"
+      bindtap="onSelectRow"
+    >
+      <view class="flex-row" style="gap: 20rpx;">
+        <image class="row-hand-ico" src="{{item.img}}" mode="aspectFit" />
+        <text class="row-title">{{item.label}}</text>
+      </view>
+      <text class="row-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 选中类型后的轻量极速表单（拒绝强制填表） -->
+  <view class="sketch-card mt-24" wx:if="{{activeRow}}">
+    <view class="flex-between mb-16">
+      <text class="form-title">正在记录 · {{subType}}</text>
+      <text class="photo-btn" bindtap="choosePhoto">+ 拍图/选图 ({{photos.length}})</text>
+    </view>
+
+    <view class="thumb-row mb-16" wx:if="{{photoPreviews.length}}">
+      <image wx:for="{{photoPreviews}}" wx:key="*this" class="thumb-img" src="{{item}}" mode="aspectFill" />
+    </view>
+
+    <textarea class="note-area" placeholder="写一句毛孩子今天的小状态（选填，不写也能直接存）" value="{{note}}" data-field="note" bindinput="onInput" />
+
+    <view class="mini-fields">
+      <input wx:if="{{category === 'health'}}" class="mini-input" placeholder="药名/疫苗（选填，如海乐妙）" value="{{medicationName}}" data-field="medicationName" bindinput="onInput" />
+      <input class="mini-input" type="digit" placeholder="体重 kg（选填）" value="{{weightKg}}" data-field="weightKg" bindinput="onInput" />
+      <input wx:if="{{category === 'expense' || category === 'health'}}" class="mini-input" type="digit" placeholder="花费 ¥（默认私密隐藏）" value="{{amount}}" data-field="amount" bindinput="onInput" />
+    </view>
+
+    <view class="toggle-line mt-16">
+      <text>自动推算 +30 天下一次周期提醒</text>
+      <switch checked="{{autoNextReminder}}" color="#332E2B" bindchange="onToggleAutoReminder" />
+    </view>
+
+    <view class="save-bar mt-24">
+      <view class="sketch-cta-btn" style="flex:1;" bindtap="submitPrivate">仅私密存档</view>
+      <view class="sketch-outline-btn" style="flex:1;" bindtap="openSyncConfirm">存档并同步社区</view>
+    </view>
+  </view>
+
+  <!-- 屏 3 底部装饰：奔跑金渐层小猫与黄色四瓣花 -->
+  <view class="mascot-footer">
+    <image class="running-cat" src="/assets/mascot/cat_running.png" mode="aspectFit" />
+  </view>
+
+  <!-- 同步发社区二次确认弹窗（默认勾选隐藏价格与病历明细） -->
+  <view class="modal-mask" wx:if="{{showSyncConfirm}}">
+    <view class="confirm-sheet">
+      <text class="form-title">同步发社区隐私确认</text>
+      <text class="muted-text" style="display:block; margin-top:10rpx;">开启去敏保护后，消费金额、药物/病历明细仅保存在您私密档案中，不会公开展现。</text>
+      <view class="toggle-line mt-16">
+        <text style="font-weight:600;">隐藏价格与病历明细（推荐）</text>
+        <switch checked="{{hideSensitive}}" color="#332E2B" bindchange="onToggleHideSensitive" />
+      </view>
+      <view class="save-bar mt-24">
+        <view class="sketch-outline-btn" style="flex:1;" bindtap="closeSyncConfirm">取消</view>
+        <view class="sketch-cta-btn" style="flex:1;" bindtap="confirmSyncSave">确认发布</view>
+      </view>
+    </view>
+  </view>
+
+  <onboarding-modal visible="{{showOnboarding}}" bind:close="onOnboardingClose" bind:created="onPetCreated" />
+</view>
