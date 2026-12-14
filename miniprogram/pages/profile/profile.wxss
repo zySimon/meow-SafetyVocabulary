@@ -117,7 +117,7 @@
   font-weight: 600;
 }
 .mini-act.done {
-  background: #DDF0DF;
+  background: #FCEEC3;
 }
 .note-card {
   background: #FDFBF5;

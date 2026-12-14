@@ -83,7 +83,7 @@
   border: 2rpx solid #2F2B28;
 }
 .weight-now {
-  background: #DDF0DF;
+  background: #FCEEC3;
   border: 2rpx solid #2F2B28;
   border-radius: 999rpx;
   padding: 6rpx 18rpx;
@@ -120,7 +120,7 @@
 }
 .bar-fill {
   width: 100%;
-  background: #9EC5EC;
+  background: #FCEEC3;
   border: 2rpx solid #2F2B28;
   border-radius: 14rpx 14rpx 6rpx 6rpx;
 }

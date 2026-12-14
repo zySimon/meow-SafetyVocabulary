@@ -121,7 +121,7 @@
 }
 .avatar-item.active {
   border-color: #2F2B28;
-  background: #D8E8FA;
+  background: #FCEEC3;
   box-shadow: 0 4rpx 0 #2F2B28;
 }
 .avatar-img {

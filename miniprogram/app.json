@@ -7,7 +7,8 @@
     "pages/pet-card/pet-card",
     "pages/record-create/record-create",
     "pages/ai-vet/ai-vet",
-    "pages/event-detail/event-detail"
+    "pages/event-detail/event-detail",
+    "pages/collar-tracker/collar-tracker"
   ],
   "window": {
     "backgroundTextStyle": "dark",
@@ -41,6 +42,15 @@
       }
     ]
   },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于测算您与智能项圈宠物之间的实时距离并在腾讯地图上直观展示位置"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
   "style": "v2",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
 }

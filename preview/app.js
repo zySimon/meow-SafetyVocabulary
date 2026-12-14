@@ -45,18 +45,22 @@
     activeDiscussionMessages: [],
     discMsgPhoto: '',
     // Profile
-    profilePanel: ''
+    profilePanel: '',
+    // Smart Collar GPS & Health
+    collar: null,
+    collarAutoTrack: false,
+    collarSynced: false
   };
 
   const WAVE_SVG = `
     <svg class="wave-underline" viewBox="0 0 120 10" preserveAspectRatio="none">
-      <path d="M2 6 Q 16 1, 30 6 T 58 6 T 86 6 T 118 6" fill="none" stroke="#CFE3F7" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M2 6 Q 16 1, 30 6 T 58 6 T 86 6 T 118 6" fill="none" stroke="#FCEEC3" stroke-width="5.5" stroke-linecap="round"/>
     </svg>`;
 
   const SUN_SVG = `
     <svg class="sun-doodle" viewBox="0 0 48 48" fill="none">
-      <circle cx="24" cy="24" r="9.5" fill="#F8D43A"/>
-      <g stroke="#F8D43A" stroke-width="2.6" stroke-linecap="round">
+      <circle cx="24" cy="24" r="9.5" fill="#FCEEC3" stroke="#2F2B28" stroke-width="1.8"/>
+      <g stroke="#2F2B28" stroke-width="2" stroke-linecap="round">
         <line x1="24" y1="5" x2="24" y2="10"/><line x1="24" y1="38" x2="24" y2="43"/>
         <line x1="5" y1="24" x2="10" y2="24"/><line x1="38" y1="24" x2="43" y2="24"/>
         <line x1="10.5" y1="10.5" x2="14" y2="14"/><line x1="34" y1="34" x2="37.5" y2="37.5"/>
@@ -160,12 +164,13 @@
     state.discussions = discRes.items || [];
 
     if (pet) {
-      const [statsRes, remRes, recRes, wtRes, aiRes] = await Promise.all([
+      const [statsRes, remRes, recRes, wtRes, aiRes, collarRes] = await Promise.all([
         api('GET', `/api/pets/${pet.id}/stats`),
         api('GET', `/api/reminders?pet_id=${pet.id}`),
         api('GET', `/api/records?pet_id=${pet.id}&category=${state.timelineCategory}`),
         api('GET', `/api/pets/${pet.id}/weight-trend`),
-        api('GET', `/api/ai/triage/history?pet_id=${pet.id}`)
+        api('GET', `/api/ai/triage/history?pet_id=${pet.id}`),
+        api('GET', `/api/collar/${pet.id}/status`).catch(() => null)
       ]);
       state.stats = statsRes;
       state.reminders = remRes.items || [];
@@ -175,6 +180,7 @@
       state.timelineGroups = recRes.timeline_groups || [];
       state.weightPoints = wtRes.points || [];
       state.aiHistory = aiRes.items || [];
+      state.collar = collarRes;
       if (!state.aiCurrentLog && state.aiHistory.length) {
         state.aiCurrentLog = state.aiHistory[0];
       }
@@ -185,6 +191,7 @@
       state.timelineGroups = [];
       state.weightPoints = [];
       state.aiHistory = [];
+      state.collar = null;
     }
   }
 
@@ -263,7 +270,7 @@
     ctx.fillStyle = '#2F2B28';
     ctx.font = '800 20px "PingFang SC", "Hiragino Sans GB", sans-serif';
     ctx.fillText('电子宠物档案名片', 26, 46);
-    ctx.strokeStyle = '#CFE3F7';
+    ctx.strokeStyle = '#FCEEC3';
     ctx.lineWidth = 5.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -305,7 +312,7 @@
 
     // 4. 免疫状态徽章条
     roundRectPath(ctx, 26, 142, W - 52, 34, 17);
-    ctx.fillStyle = '#DDF0DF';
+    ctx.fillStyle = '#FCEEC3';
     ctx.fill();
     ctx.lineWidth = 1.6;
     ctx.strokeStyle = '#2F2B28';
@@ -543,6 +550,232 @@
                <img src="/assets/illustrations/scene_empty_state.png" width="54" height="42" style="object-fit:contain;" alt="空状态" />
              </div>`
       }
+
+      <!-- 右下角大号小猫悬浮标：点击进入智能项圈实时 GPS 定位与健康监测 -->
+      <div style="overflow:hidden; padding-bottom:4px;">
+        <button class="today-collar-fab" id="todayCollarFabBtn" title="实时查看宠物在哪与项圈健康监测">
+          <div class="today-collar-fab-icon">
+            <img src="/assets/mascot/cat_face_happy.png" alt="宠物定位" />
+            <span class="collar-live-dot"></span>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-size:13.5px; font-weight:800; color:#2F2B28; line-height:1.2;">宠物在哪</div>
+            <div style="font-size:10.5px; font-weight:700; color:#5A534D; margin-top:2px;">
+              ${state.collar ? `距我 ${esc(state.collar.distance_label)}` : '项圈定位'}
+            </div>
+          </div>
+        </button>
+      </div>
+    `;
+  }
+
+  // ====== 屏 2B：智能项圈实时 GPS 定位与健康监测（腾讯地图风格可视化） ======
+  function renderCollarTracker() {
+    const pet = currentPet();
+    const c = state.collar;
+    if (!pet || !c) {
+      return `
+        <div class="back-bar"><button class="pill-tag" id="collarBackBtn">‹ 返回今天</button></div>
+        <div class="sketch-card" style="text-align:center; padding:26px;">
+          <img src="/assets/illustrations/scene_empty_state.png" width="120" alt="未绑定项圈" />
+          <p class="muted" style="margin-top:8px;">请先选择或创建宠物档案后查看智能项圈定位</p>
+        </div>`;
+    }
+
+    // 将真实 GCJ-02 经纬度投影到 340×220 矢量地图画布
+    const oLat = c.owner_location.lat;
+    const oLng = c.owner_location.lng;
+    const pLat = c.location.lat;
+    const pLng = c.location.lng;
+    const fLat = c.fence.lat;
+    const fLng = c.fence.lng;
+    const allPts = [
+      { lat: oLat, lng: oLng },
+      { lat: pLat, lng: pLng },
+      { lat: fLat, lng: fLng },
+      ...(c.track || [])
+    ];
+    const centerLat = (oLat + pLat) / 2;
+    const centerLng = (oLng + pLng) / 2;
+    const maxSpan = Math.max(
+      0.0028,
+      ...allPts.map((pt) => Math.max(Math.abs(pt.lat - centerLat) * 2.4, Math.abs(pt.lng - centerLng) * 2.2))
+    );
+    const proj = (lat, lng) => ({
+      x: Math.max(24, Math.min(316, 170 + ((lng - centerLng) / maxSpan) * 260)),
+      y: Math.max(24, Math.min(196, 110 - ((lat - centerLat) / maxSpan) * 165))
+    });
+    const op = proj(oLat, oLng);
+    const pp = proj(pLat, pLng);
+    const fp = proj(fLat, fLng);
+    const fencePxR = Math.max(26, Math.min(92, (c.fence.radius_m / 111000 / maxSpan) * 180));
+    const trackPoly = (c.track || []).map((t) => {
+      const q = proj(t.lat, t.lng);
+      return `${q.x.toFixed(1)},${q.y.toFixed(1)}`;
+    }).join(' ');
+    const midX = (op.x + pp.x) / 2;
+    const midY = (op.y + pp.y) / 2;
+
+    return `
+      <div class="back-bar" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <button class="pill-tag" id="collarBackBtn">‹ 返回今天</button>
+        <span class="pill-tag" style="background:#DDF0DF; color:#1F602D; border-color:#2F2B28;">● GPS 在线 · ${c.device.battery_pct}%</span>
+      </div>
+
+      <div class="pet-switcher-bar">
+        <div class="pet-pills-scroll">
+          ${state.pets
+            .map(
+              (p) =>
+                `<button class="pill-tag ${p.id === pet.id ? 'active' : ''}" data-switch-pet="${p.id}">${esc(p.name)} · ${esc(p.breed)}</button>`
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="collar-hero-card ${c.fence.is_outside ? 'alert' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img src="${esc(c.pet_avatar)}" width="48" height="44" style="border-radius:12px; border:1.5px solid #2F2B28; background:#FCEEC3; object-fit:contain;" alt="${esc(c.pet_name)}" />
+            <div>
+              <div style="font-size:11px; color:var(--color-ink-sub); font-weight:700;">${esc(c.pet_name)} · ${esc(c.device.activity_state)}</div>
+              <div style="font-size:21px; font-weight:800; color:#2F2B28;">距离我 ${esc(c.distance_label)}</div>
+            </div>
+          </div>
+          <span class="pill-tag tile-yellow" style="font-size:11px;">步行约 ${c.walk_minutes} 分钟</span>
+        </div>
+        <div style="margin-top:8px; font-size:11.5px; background:#FDFBF5; border:1.5px dashed #DCD6CC; border-radius:10px; padding:6px 10px;">
+          📍 ${esc(c.location.address)}
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; font-size:10.5px; color:#5A534D;">
+          <span class="small-badge">🔋 ${c.device.battery_pct}%</span>
+          <span class="small-badge">📶 4G/GPS 满格</span>
+          <span class="small-badge">🏷 ${esc(c.device.collar_sn)}</span>
+        </div>
+      </div>
+
+      ${
+        c.health_alerts && c.health_alerts.length
+          ? `<div class="red-alert-box" style="margin-top:10px;">
+               <strong>⚠️ 智能项圈实时预警</strong>
+               ${c.health_alerts.map((a) => `<div style="font-size:11.5px; margin-top:4px;">• ${esc(a)}</div>`).join('')}
+             </div>`
+          : ''
+      }
+
+      <!-- 腾讯地图坐标系实时位置可视化 -->
+      <div class="collar-map-stage">
+        <svg class="collar-map-svg" viewBox="0 0 340 220">
+          <!-- 公园草坪与道路网格 -->
+          <rect width="340" height="220" fill="#EDF4E8"/>
+          <path d="M0 55 H340 M0 150 H340 M85 0 V220 M245 0 V220" stroke="#FFFFFF" stroke-width="6"/>
+          <path d="M0 105 Q 160 85, 340 120" fill="none" stroke="#CFE3F7" stroke-width="14" opacity="0.65"/>
+          <rect x="108" y="68" width="120" height="68" rx="14" fill="#DDF0DF" stroke="#B7DDBB" stroke-width="1.5"/>
+
+          <!-- 电子安全围栏 -->
+          ${
+            c.fence.enabled
+              ? `<circle cx="${fp.x.toFixed(1)}" cy="${fp.y.toFixed(1)}" r="${fencePxR.toFixed(1)}" fill="${c.fence.is_outside ? 'rgba(229,57,53,0.16)' : 'rgba(46,155,71,0.16)'}" stroke="${c.fence.is_outside ? '#C62828' : '#2E9B47'}" stroke-width="2" stroke-dasharray="5 4"/>`
+              : ''
+          }
+
+          <!-- 宠物近期 GPS 活动轨迹 -->
+          ${trackPoly ? `<polyline points="${trackPoly}" fill="none" stroke="#2E9B47" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+
+          <!-- 主人 -> 宠物 测距引导线 -->
+          <line x1="${op.x.toFixed(1)}" y1="${op.y.toFixed(1)}" x2="${pp.x.toFixed(1)}" y2="${pp.y.toFixed(1)}" stroke="${c.fence.is_outside ? '#C62828' : '#3B82F6'}" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <rect x="${(midX - 30).toFixed(1)}" y="${(midY - 11).toFixed(1)}" width="60" height="20" rx="10" fill="#FFFDF8" stroke="#2F2B28" stroke-width="1.5"/>
+          <text x="${midX.toFixed(1)}" y="${(midY + 3).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#2F2B28">${esc(c.distance_label)}</text>
+
+          <!-- 我的位置标 -->
+          <circle cx="${op.x.toFixed(1)}" cy="${op.y.toFixed(1)}" r="12" fill="rgba(59,130,246,0.22)"/>
+          <circle cx="${op.x.toFixed(1)}" cy="${op.y.toFixed(1)}" r="6" fill="#3B82F6" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="${op.x.toFixed(1)}" y="${(op.y + 19).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#2F2B28">我</text>
+
+          <!-- 宠物实时位置标 -->
+          <circle cx="${pp.x.toFixed(1)}" cy="${pp.y.toFixed(1)}" r="20" fill="${c.fence.is_outside ? '#FFE2DF' : '#FCEEC3'}" stroke="${c.fence.is_outside ? '#C62828' : '#2F2B28'}" stroke-width="2.2"/>
+          <image href="${esc(c.pet_avatar)}" x="${(pp.x - 16).toFixed(1)}" y="${(pp.y - 16).toFixed(1)}" width="32" height="32"/>
+        </svg>
+        <div class="collar-map-bar">
+          <span>腾讯地图 GCJ-02 · ${c.tencent_map_configured ? '腾讯API已连' : '球面测距就绪'}</span>
+          <span>${c.location.lat.toFixed(4)}, ${c.location.lng.toFixed(4)}</span>
+        </div>
+      </div>
+
+      <!-- 实时定位与模拟测试按钮 -->
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+        <button class="pill-tag active" id="collarRefreshBtn">📡 立即定位</button>
+        <button class="pill-tag tile-yellow" data-sim-collar="walk">🐾 模拟走动</button>
+        <button class="pill-tag" style="background:#FFE2DF; color:#B71C1C; border-color:#B71C1C;" data-sim-collar="escape">🚨 越界测试</button>
+        <button class="pill-tag tile-mint" data-sim-collar="return">🏠 回到身边</button>
+      </div>
+
+      <!-- 项圈健康监测面板 -->
+      <div class="sketch-card" style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="font-size:14.5px;">项圈健康监测</strong>
+            <div style="font-size:11px; color:var(--color-ink-sub);">实时体征采集 · 心率/体温/呼吸/步数</div>
+          </div>
+          <span class="pill-tag" style="background:${c.health_status === 'normal' ? '#DDF0DF' : '#FFE2DF'}; color:${c.health_status === 'normal' ? '#1F602D' : '#C62828'};">
+            ${c.health_status === 'normal' ? '✓ 体征平稳' : '! 需留意'}
+          </span>
+        </div>
+
+        <div class="collar-vitals-grid">
+          <div class="collar-vital-tile tile-pink">
+            <div style="font-size:11px; font-weight:700;">实时心率</div>
+            <div><span class="v-num">${c.vitals.heart_rate_bpm}</span> <small>bpm</small></div>
+            <div style="font-size:10px; color:var(--color-ink-sub);">参考 ${c.vitals.heart_rate_range}</div>
+          </div>
+          <div class="collar-vital-tile tile-yellow">
+            <div style="font-size:11px; font-weight:700;">体表体温</div>
+            <div><span class="v-num">${Number(c.vitals.temperature_c).toFixed(1)}</span> <small>°C</small></div>
+            <div style="font-size:10px; color:var(--color-ink-sub);">参考 ${c.vitals.temperature_range}</div>
+          </div>
+          <div class="collar-vital-tile tile-sky">
+            <div style="font-size:11px; font-weight:700;">静息呼吸</div>
+            <div><span class="v-num">${c.vitals.resp_rate_rpm}</span> <small>次/分</small></div>
+            <div style="font-size:10px; color:var(--color-ink-sub);">参考 ${c.vitals.resp_rate_range}</div>
+          </div>
+          <div class="collar-vital-tile tile-mint">
+            <div style="font-size:11px; font-weight:700;">今日步数</div>
+            <div><span class="v-num">${c.vitals.steps_today}</span> <small>步</small></div>
+            <div style="font-size:10px; color:var(--color-ink-sub);">睡眠 ${Number(c.vitals.sleep_hours).toFixed(1)} 小时</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:6px; align-items:center; margin-top:10px; flex-wrap:wrap;">
+          <span style="font-size:11.5px; font-weight:700;">更新频率：</span>
+          ${[
+            { sec: 60, label: '1min' },
+            { sec: 300, label: '5min' },
+            { sec: 600, label: '10min' },
+            { sec: 1800, label: '30min' },
+            { sec: 3600, label: '1h' }
+          ]
+            .map(
+              (f) =>
+                `<button class="pill-tag ${(c.device.update_interval_sec || 300) === f.sec ? 'active' : ''}" data-collar-interval="${f.sec}">${f.label}</button>`
+            )
+            .join('')}
+          <span style="font-size:10.5px; color:var(--color-ink-sub);">预计续航约 ${c.device.estimated_battery_days || 5} 天</span>
+        </div>
+
+        <div style="display:flex; gap:6px; align-items:center; margin-top:10px; flex-wrap:wrap;">
+          <span style="font-size:11.5px; font-weight:700;">电子围栏半径：</span>
+          ${[150, 300, 500, 1000]
+            .map(
+              (r) =>
+                `<button class="pill-tag ${c.fence.radius_m === r ? 'active' : ''}" data-fence-radius="${r}">${r >= 1000 ? '1km' : r + 'm'}</button>`
+            )
+            .join('')}
+        </div>
+
+        <button class="sketch-cta-btn" id="collarSyncHealthBtn" style="margin-top:12px;">
+          ${state.collarSynced ? '✓ 已同步今日体征到成长档案' : '同步今日项圈监测至健康档案 ★'}
+        </button>
+      </div>
     `;
   }
 
@@ -737,7 +970,7 @@
           ${coords
             .map(
               (c) => `
-            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.8" fill="#F8D43A" stroke="#2F2B28" stroke-width="1.8"/>
+            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.8" fill="#FCEEC3" stroke="#2F2B28" stroke-width="1.8"/>
             <text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2F2B28">${c.weight_kg}kg</text>
             <text x="${c.x.toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="10" fill="#7A746E">${esc(c.label)}</text>`
             )
@@ -1560,7 +1793,7 @@
                      ]
                        .map(
                          (u) => `
-                       <button data-ob-av="${u}" style="border:1.8px solid ${form.avatar_url === u ? '#2F2B28' : '#DCD6CC'}; background:${form.avatar_url === u ? '#D8E8FA' : '#fff'}; border-radius:12px; padding:6px; cursor:pointer;">
+                       <button data-ob-av="${u}" style="border:1.8px solid ${form.avatar_url === u ? '#2F2B28' : '#DCD6CC'}; background:${form.avatar_url === u ? '#FCEEC3' : '#fff'}; border-radius:12px; padding:6px; cursor:pointer;">
                          <img src="${u}" width="46" height="40" style="object-fit:contain;" />
                        </button>`
                        )
@@ -1980,6 +2213,7 @@
     const views = {
       'pet-card': renderPetCard,
       today: renderToday,
+      collar: renderCollarTracker,
       record: renderRecordCreate,
       'ai-vet': renderAiVet,
       timeline: renderTimeline,
@@ -2088,6 +2322,62 @@
     }
     const aiBanner = root.querySelector('#todayAiBannerBtn');
     if (aiBanner) aiBanner.onclick = () => navigate('ai-vet', { requirePet: true });
+    const collarFab = root.querySelector('#todayCollarFabBtn');
+    if (collarFab) collarFab.onclick = () => { state.collarSynced = false; navigate('collar', { requirePet: true }); };
+
+    // 屏2B 智能项圈定位与健康监测
+    const collarBack = root.querySelector('#collarBackBtn');
+    if (collarBack) collarBack.onclick = () => navigate('today');
+    const collarRefresh = root.querySelector('#collarRefreshBtn');
+    if (collarRefresh) {
+      collarRefresh.onclick = async () => {
+        await syncAllData();
+        render();
+        toast('已刷新项圈实时定位与体征！');
+      };
+    }
+    root.querySelectorAll('[data-sim-collar]').forEach((b) => {
+      b.onclick = async () => {
+        const pet = currentPet();
+        if (!pet) return;
+        const mode = b.dataset.simCollar;
+        state.collar = await api('POST', `/api/collar/${pet.id}/simulate-move`, { mode });
+        render();
+        toast(mode === 'escape' ? '已触发电子围栏越界告警！' : '项圈实时位置已更新');
+      };
+    });
+    root.querySelectorAll('[data-collar-interval]').forEach((b) => {
+      b.onclick = async () => {
+        const pet = currentPet();
+        if (!pet) return;
+        const sec = Number(b.dataset.collarInterval);
+        state.collar = await api('PATCH', `/api/collar/${pet.id}/settings`, { update_interval_sec: sec });
+        render();
+        toast(`项圈更新频率已设为 ${state.collar.device.update_interval_label}`);
+      };
+    });
+    root.querySelectorAll('[data-fence-radius]').forEach((b) => {
+      b.onclick = async () => {
+        const pet = currentPet();
+        if (!pet) return;
+        const r = Number(b.dataset.fenceRadius);
+        state.collar = await api('PATCH', `/api/collar/${pet.id}/fence`, { fence_enabled: true, fence_radius_m: r });
+        render();
+        toast(`安全电子围栏已设为 ${r} 米`);
+      };
+    });
+    const collarSync = root.querySelector('#collarSyncHealthBtn');
+    if (collarSync) {
+      collarSync.onclick = async () => {
+        const pet = currentPet();
+        if (!pet) return;
+        await api('POST', `/api/collar/${pet.id}/sync-health`, {});
+        state.collarSynced = true;
+        await syncAllData();
+        render();
+        toast('项圈健康监测已沉淀至成长档案！');
+      };
+    }
 
     root.querySelectorAll('[data-tile-cat]').forEach((b) => {
       b.onclick = () => {

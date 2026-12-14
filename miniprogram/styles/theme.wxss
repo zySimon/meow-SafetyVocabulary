@@ -8,15 +8,16 @@ page {
   --color-cta-bg: #332E2B;        /* 炭黑蜡笔主按钮背景 */
   --color-cta-text: #FFFFFF;      /* 主按钮文字 */
 
-  /* 模板核心：6 色马卡龙柔雾色块（2x3 首页格子 & 3x3 贴纸卡） */
-  --tile-pink: #FADCD9;           /* 樱花粉 - 喂食/宠物友好 */
-  --tile-yellow: #FCEEC3;         /* 奶油黄 - 驱虫/打卡/免责卡 */
-  --tile-mint: #DDF0DF;           /* 薄荷绿 - 遛弯/同城 */
-  --tile-aqua: #D7EFEA;           /* 青柠蓝 - 排便观察 */
-  --tile-lavender: #E8DFF5;       /* 香芋紫 - 洗澡美容 */
-  --tile-sky: #D8E8FA;            /* 晴空蓝 - 拍下瞬间/问答 */
+  /* 克制三色体系：奶油纸白(#FDFBF5/#FFFFFF) + 暖炭黑(#2F2B28) + 暖奶油黄(#FCEEC3) */
+  --surface-warm: #F7F2E7;        /* 暖纸浅底（属于主底色明度阶） */
+  --tile-pink: #FFFDF8;           /* 统一素雅纸面底，摒弃五颜六色 */
+  --tile-yellow: #FCEEC3;         /* 唯一品牌点缀色：暖奶油黄 */
+  --tile-mint: #FFFDF8;
+  --tile-aqua: #FFFDF8;
+  --tile-lavender: #FFFDF8;
+  --tile-sky: #FFFDF8;
 
-  /* 风险分级色 */
+  /* 仅用于功能性状态提示（AI 风险分级 / 越界高危预警） */
   --risk-green-bg: #E3F4E5;
   --risk-green-ink: #256B33;
   --risk-amber-bg: #FCEEC3;
@@ -24,10 +25,10 @@ page {
   --risk-red-bg: #FFE2DF;
   --risk-red-ink: #C62828;
 
-  /* 强调装饰色 */
-  --accent-wave: #CFE3F7;         /* 标题下方浅蓝波浪装饰线 */
-  --accent-fab-blue: #9EC5EC;     /* 底部居中圆形 '+' 按钮色 */
-  --accent-flower: #F8D43A;       /* 小猫配套黄色四瓣花点缀 */
+  /* 统一装饰色（严格收敛在 3 色以内） */
+  --accent-wave: #FCEEC3;         /* 标题下方暖奶油黄装饰线 */
+  --accent-fab-blue: #2F2B28;     /* 底部居中圆形 '+' 炭黑按钮 */
+  --accent-flower: #FCEEC3;       /* 暖奶油黄点缀 */
 
   /* 轻手绘线条与圆角 */
   --border-sketch: 2rpx solid #2F2B28;
@@ -120,17 +121,17 @@ page {
 .tile-lavender { background-color: var(--tile-lavender); }
 .tile-sky { background-color: var(--tile-sky); }
 
-/* 底部 5 槽导航栏居中天蓝 '+' 按钮 */
+/* 底部 5 槽导航栏居中炭黑 '+' 按钮 */
 .tabbar-center-plus {
   width: 84rpx;
   height: 84rpx;
   border-radius: 50%;
-  background: var(--accent-fab-blue);
+  background: var(--color-ink);
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6rpx 16rpx rgba(158, 197, 236, 0.45);
+  box-shadow: 0 6rpx 16rpx rgba(47, 43, 40, 0.22);
 }
 
 /* 胶囊标签 */

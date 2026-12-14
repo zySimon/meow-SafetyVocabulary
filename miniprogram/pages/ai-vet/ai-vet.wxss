@@ -43,7 +43,7 @@
 .strip-amber { background: #FCEEC3; color: #8A5A00; }
 .strip-red { background: #FFE2DF; color: #C62828; border-color: #C62828; }
 .context-bar {
-  background: #D8E8FA;
+  background: #F7F2E7;
   border: 2rpx solid #2F2B28;
   border-radius: 24rpx;
   padding: 14rpx 22rpx;

@@ -30,20 +30,28 @@ Page({
 
   async onShow() {
     const app = getApp();
-    if (!app.globalData.currentPet) {
-      await app.refreshPets();
-    }
     if (!app.globalData.currentPet && typeof app.bootstrapFromLocal === 'function') {
       app.bootstrapFromLocal();
     }
+    const cachedPet = app.globalData.currentPet;
+    if (cachedPet) {
+      const cachedHist = api.getCachedAiHistorySync(cachedPet.id);
+      this.setData({
+        currentPet: cachedPet,
+        allergiesText: Array.isArray(cachedPet.allergies) ? cachedPet.allergies.join('、') : '',
+        history: (cachedHist && cachedHist.items) || []
+      });
+    }
+    await app.refreshPets();
     const currentPet = app.globalData.currentPet;
-    const allergiesText =
-      currentPet && Array.isArray(currentPet.allergies) ? currentPet.allergies.join('、') : '';
-    this.setData({ currentPet, allergiesText });
     if (currentPet) {
       try {
         const hist = await api.listAiHistory(currentPet.id);
-        this.setData({ history: hist.items || [] });
+        this.setData({
+          currentPet,
+          allergiesText: Array.isArray(currentPet.allergies) ? currentPet.allergies.join('、') : '',
+          history: hist.items || []
+        });
       } catch (e) {
         console.warn(e);
       }

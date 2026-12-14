@@ -241,3 +241,71 @@ def test_pet_discussion_groups_seed_create_custom_avatar_join_and_chat(client: T
     )
     assert save_res.status_code == 200
     assert save_res.json()["saved"] is True
+
+
+def test_smart_collar_gps_distance_fence_telemetry_and_health_sync(client: TestClient):
+    # 1. Seeded collar status with distance in meters & vitals
+    st = client.get("/api/collar/pet_tuanzi/status?owner_lat=31.1818&owner_lng=121.4578")
+    assert st.status_code == 200
+    data = st.json()
+    assert data["pet_name"] == "团子"
+    assert data["device"]["online"] is True
+    assert 50 <= data["distance_m"] <= 300
+    assert data["distance_label"].endswith("米")
+    assert data["vitals"]["heart_rate_bpm"] > 0
+    assert data["vitals"]["temperature_c"] >= 37.5
+    assert len(data["track"]) >= 4
+
+    # 2. Hardware telemetry push updates GPS & vitals and triggers high-temp alert
+    push = client.post(
+        "/api/collar/pet_tuanzi/telemetry",
+        json={
+            "lat": 31.1829,
+            "lng": 121.4591,
+            "battery_pct": 82,
+            "heart_rate_bpm": 135,
+            "temperature_c": 39.6,
+            "resp_rate_rpm": 26,
+            "steps_today": 4120,
+            "activity_state": "草坪小跑中",
+        },
+    )
+    assert push.status_code == 200
+    pushed = push.json()
+    assert pushed["vitals"]["heart_rate_bpm"] == 135
+    assert pushed["vitals"]["steps_today"] == 4120
+    assert any("体温偏高" in a for a in pushed["health_alerts"])
+
+    # 3. Simulate fence escape triggers out-of-fence red alert
+    esc = client.post("/api/collar/pet_tuanzi/simulate-move", json={"mode": "escape"})
+    assert esc.status_code == 200
+    esc_data = esc.json()
+    assert esc_data["fence"]["is_outside"] is True
+    assert esc_data["health_status"] == "alert"
+
+    # 4. Update fence radius & return inside safe zone
+    fence = client.patch("/api/collar/pet_tuanzi/fence", json={"fence_enabled": True, "fence_radius_m": 500})
+    assert fence.status_code == 200
+    assert fence.json()["fence"]["radius_m"] == 500
+
+    # 5. Tencent Map distance proxy endpoint works cleanly with fallback
+    dist_res = client.get(
+        "/api/collar/tencent-map/distance?from_lat=31.1818&from_lng=121.4578&to_lat=31.18268&to_lng=121.45876"
+    )
+    assert dist_res.status_code == 200
+    assert 100 <= dist_res.json()["distance_m"] <= 200
+
+    # 6. Update collar polling frequency (1min / 5min / 10min / 30min / 1h)
+    for sec, label, days in [(60, "1min", 2), (600, "10min", 7), (1800, "30min", 12), (3600, "1h", 18)]:
+        freq_res = client.patch("/api/collar/pet_tuanzi/settings", json={"update_interval_sec": sec})
+        assert freq_res.status_code == 200
+        dev = freq_res.json()["device"]
+        assert dev["update_interval_sec"] == sec
+        assert dev["update_interval_label"] == label
+        assert dev["estimated_battery_days"] == days
+
+    # 7. Sync collar health vitals into pet_records
+    sync_res = client.post("/api/collar/pet_tuanzi/sync-health")
+    assert sync_res.status_code == 200
+    assert sync_res.json()["synced"] is True
+    assert sync_res.json()["record"]["sub_type"] == "项圈监测"

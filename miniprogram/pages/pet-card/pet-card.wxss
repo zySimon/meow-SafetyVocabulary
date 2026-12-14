@@ -22,7 +22,7 @@
 }
 .field-chip.on {
   border-color: #2F2B28;
-  background: #DDF0DF;
+  background: #FCEEC3;
   color: #2F2B28;
   font-weight: 600;
 }

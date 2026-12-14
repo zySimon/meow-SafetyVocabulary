@@ -7,12 +7,12 @@
   --color-cta-bg: #332E2B;
   --color-cta-text: #FFFFFF;
 
-  --tile-pink: #FADCD9;
+  --tile-pink: #FFFDF8;
   --tile-yellow: #FCEEC3;
-  --tile-mint: #DDF0DF;
-  --tile-aqua: #D7EFEA;
-  --tile-lavender: #E8DFF5;
-  --tile-sky: #D8E8FA;
+  --tile-mint: #FFFDF8;
+  --tile-aqua: #FFFDF8;
+  --tile-lavender: #FFFDF8;
+  --tile-sky: #FFFDF8;
 
   --risk-green-bg: #E3F4E5;
   --risk-green-ink: #256B33;
@@ -21,9 +21,9 @@
   --risk-red-bg: #FFE2DF;
   --risk-red-ink: #C62828;
 
-  --accent-wave: #CFE3F7;
-  --accent-fab-blue: #9EC5EC;
-  --accent-flower: #F8D43A;
+  --accent-wave: #FCEEC3;
+  --accent-fab-blue: #2F2B28;
+  --accent-flower: #FCEEC3;
 
   --border-sketch: 1.8px solid #2F2B28;
   --radius-tile: 20px;
@@ -39,7 +39,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(135deg, #D5EAFC 0%, #EAF3FC 45%, #F6E9F2 100%);
+  background: #F4EFE4;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   color: var(--color-ink);
   display: flex;
@@ -438,6 +438,7 @@ body {
 }
 
 .macaron-tile {
+  background: #FFFDF8 !important;
   border-radius: 20px;
   padding: 18px 12px 15px;
   display: flex;
@@ -446,7 +447,8 @@ body {
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  border: none;
+  border: 1.8px solid #2F2B28;
+  box-shadow: 0 4px 0 #F2EAD8;
   transition: transform 0.12s ease;
 }
 
@@ -663,6 +665,7 @@ body {
 }
 
 .sticker-cell {
+  background: #FFFDF8 !important;
   border-radius: 15px;
   padding: 10px 6px 8px;
   display: flex;
@@ -671,7 +674,8 @@ body {
   justify-content: space-between;
   min-height: 98px;
   cursor: pointer;
-  border: none;
+  border: 1.6px solid #2F2B28;
+  box-shadow: 0 3px 0 #F2EAD8;
   transition: transform 0.12s ease;
 }
 
@@ -767,7 +771,7 @@ body {
   height: 46px;
   border-radius: 50%;
   border: none;
-  background: var(--accent-fab-blue);
+  background: #2F2B28;
   color: #FFFFFF;
   font-size: 28px;
   line-height: 1;
@@ -775,7 +779,7 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(158, 197, 236, 0.55);
+  box-shadow: 0 4px 12px rgba(47, 43, 40, 0.25);
   margin-top: -6px;
 }
 
@@ -1008,4 +1012,104 @@ body {
 .disc-preset-avatar.active {
   border-color: #2F2B28;
   box-shadow: 0 0 0 2.5px #FCEEC3;
+}
+
+/* ====== 智能项圈 GPS 实时定位 & 健康监测 ====== */
+.today-collar-fab {
+  position: sticky;
+  bottom: 10px;
+  margin-left: auto;
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #FCEEC3;
+  border: 2px solid #2F2B28;
+  border-radius: 22px;
+  padding: 8px 14px 8px 10px;
+  box-shadow: 0 6px 14px rgba(47, 43, 40, 0.16), 0 4px 0 #2F2B28;
+  cursor: pointer;
+  z-index: 25;
+  float: right;
+  transition: transform 0.12s ease;
+}
+.today-collar-fab:active {
+  transform: translateY(2px);
+}
+.today-collar-fab-icon {
+  position: relative;
+  width: 48px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.today-collar-fab-icon img {
+  width: 48px;
+  height: 44px;
+  object-fit: contain;
+}
+.collar-live-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #22C55E;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
+}
+.collar-hero-card {
+  background: #FFFDF8;
+  border: 2px solid #2F2B28;
+  border-radius: 18px;
+  padding: 13px 14px;
+  box-shadow: 0 5px 0 #FCEEC3;
+}
+.collar-hero-card.alert {
+  background: #FFF5F4;
+  border-color: #C62828;
+  box-shadow: 0 5px 0 #FFE2DF;
+}
+.collar-map-stage {
+  border: 2px solid #2F2B28;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #F4EFE6;
+  box-shadow: 0 5px 0 #FCEEC3;
+  margin-top: 12px;
+}
+.collar-map-svg {
+  width: 100%;
+  height: 220px;
+  display: block;
+}
+.collar-map-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 12px;
+  background: #FFFDF8;
+  border-top: 1.5px solid #2F2B28;
+  font-size: 10.5px;
+  color: var(--color-ink-sub);
+  font-weight: 700;
+}
+.collar-vitals-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  margin-top: 10px;
+}
+.collar-vital-tile {
+  background: #FFFDF8 !important;
+  border-radius: 15px;
+  border: 1.6px solid #2F2B28;
+  padding: 10px 12px;
+}
+.collar-vital-tile .v-num {
+  font-size: 20px;
+  font-weight: 800;
+  color: #2F2B28;
 }

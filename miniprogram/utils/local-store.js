@@ -719,8 +719,76 @@ function buildSeedDb() {
         image_url: null,
         created_at: nowIso
       }
-    ]
+    ],
+    collar_devices: buildSeedCollarDevices(nowIso),
+    collar_tracks: buildSeedCollarTracks()
   };
+}
+
+function buildSeedCollarDevices(nowIso) {
+  return [
+    {
+      pet_id: 'pet_tuanzi',
+      collar_sn: 'MC-GPS-2026-8801',
+      device_name: '毛孩子智能项圈 Pro · 奶酪黄',
+      battery_pct: 88,
+      signal_level: 4,
+      online: true,
+      lat: 31.18268,
+      lng: 121.45876,
+      address: '上海市徐汇区龙腾大道滨江宠物草坪东侧',
+      fence_enabled: true,
+      fence_lat: 31.1818,
+      fence_lng: 121.4578,
+      fence_radius_m: 300,
+      heart_rate_bpm: 122,
+      temperature_c: 38.4,
+      resp_rate_rpm: 24,
+      steps_today: 3480,
+      sleep_hours: 13.5,
+      activity_state: '草坪散步探索中',
+      update_interval_sec: 300,
+      updated_at: nowIso
+    },
+    {
+      pet_id: 'pet_doubao',
+      collar_sn: 'MC-GPS-2026-8802',
+      device_name: '毛孩子智能项圈 Pro · 薄荷绿',
+      battery_pct: 76,
+      signal_level: 4,
+      online: true,
+      lat: 31.18332,
+      lng: 121.45642,
+      address: '上海市徐汇区滨江绿地飞盘草坪西侧',
+      fence_enabled: true,
+      fence_lat: 31.1818,
+      fence_lng: 121.4578,
+      fence_radius_m: 350,
+      heart_rate_bpm: 96,
+      temperature_c: 38.6,
+      resp_rate_rpm: 22,
+      steps_today: 6820,
+      sleep_hours: 11.2,
+      activity_state: '奔跑玩耍中',
+      update_interval_sec: 300,
+      updated_at: nowIso
+    }
+  ];
+}
+
+function buildSeedCollarTracks() {
+  const minsAgo = (m) => formatIso(new Date(Date.now() - m * 60000));
+  return [
+    { id: 'trk_tz_1', pet_id: 'pet_tuanzi', lat: 31.18192, lng: 121.45792, heart_rate_bpm: 114, temperature_c: 38.3, recorded_at: minsAgo(25) },
+    { id: 'trk_tz_2', pet_id: 'pet_tuanzi', lat: 31.18211, lng: 121.45814, heart_rate_bpm: 118, temperature_c: 38.3, recorded_at: minsAgo(18) },
+    { id: 'trk_tz_3', pet_id: 'pet_tuanzi', lat: 31.18234, lng: 121.45836, heart_rate_bpm: 125, temperature_c: 38.4, recorded_at: minsAgo(12) },
+    { id: 'trk_tz_4', pet_id: 'pet_tuanzi', lat: 31.18251, lng: 121.45859, heart_rate_bpm: 124, temperature_c: 38.4, recorded_at: minsAgo(6) },
+    { id: 'trk_tz_5', pet_id: 'pet_tuanzi', lat: 31.18268, lng: 121.45876, heart_rate_bpm: 122, temperature_c: 38.4, recorded_at: minsAgo(1) },
+    { id: 'trk_db_1', pet_id: 'pet_doubao', lat: 31.18205, lng: 121.4575, heart_rate_bpm: 88, temperature_c: 38.5, recorded_at: minsAgo(22) },
+    { id: 'trk_db_2', pet_id: 'pet_doubao', lat: 31.18248, lng: 121.45712, heart_rate_bpm: 94, temperature_c: 38.5, recorded_at: minsAgo(14) },
+    { id: 'trk_db_3', pet_id: 'pet_doubao', lat: 31.18296, lng: 121.45675, heart_rate_bpm: 102, temperature_c: 38.6, recorded_at: minsAgo(7) },
+    { id: 'trk_db_4', pet_id: 'pet_doubao', lat: 31.18332, lng: 121.45642, heart_rate_bpm: 96, temperature_c: 38.6, recorded_at: minsAgo(1) }
+  ];
 }
 
 function loadDb() {
@@ -729,6 +797,12 @@ function loadDb() {
     try {
       const saved = wx.getStorageSync(STORAGE_KEY);
       if (saved && Array.isArray(saved.pets) && saved.pets.length > 0) {
+        if (!Array.isArray(saved.collar_devices) || saved.collar_devices.length === 0) {
+          saved.collar_devices = buildSeedCollarDevices(formatIso(new Date()));
+        }
+        if (!Array.isArray(saved.collar_tracks)) {
+          saved.collar_tracks = buildSeedCollarTracks();
+        }
         _memCache = saved;
         return _memCache;
       }
@@ -737,7 +811,7 @@ function loadDb() {
     }
   }
   _memCache = buildSeedDb();
-  saveDb(_memCache);
+  // 首帧仅驻留内存，发生数据写入时再落盘，避免冷启动阻塞 wx.setStorageSync
   return _memCache;
 }
 
@@ -1040,6 +1114,151 @@ function enrichDiscussionGroup(db, g) {
     joined: Boolean(g.joined),
     message_count: msgs.length,
     latest_message: latest
+  };
+}
+
+function calcDistanceMeters(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a))));
+}
+
+function fmtDist(m) {
+  return m < 1000 ? `${m} 米` : `${(m / 1000).toFixed(2)} 公里`;
+}
+
+function ensureCollarDevice(db, pet) {
+  if (!Array.isArray(db.collar_devices)) db.collar_devices = buildSeedCollarDevices(formatIso(new Date()));
+  if (!Array.isArray(db.collar_tracks)) db.collar_tracks = buildSeedCollarTracks();
+  let dev = db.collar_devices.find((d) => d.pet_id === pet.id);
+  if (!dev) {
+    const nowIso = formatIso(new Date());
+    const isDog = pet.species === 'dog';
+    dev = {
+      pet_id: pet.id,
+      collar_sn: `MC-GPS-${String(pet.id).slice(-4).toUpperCase()}`,
+      device_name: '毛孩子智能项圈 Pro',
+      battery_pct: 92,
+      signal_level: 4,
+      online: true,
+      lat: 31.1818 + (isDog ? 0.00095 : 0.00082),
+      lng: 121.4578 + (isDog ? -0.00088 : 0.00092),
+      address: '上海市徐汇区滨江宠物友好草坪附近',
+      fence_enabled: true,
+      fence_lat: 31.1818,
+      fence_lng: 121.4578,
+      fence_radius_m: 300,
+      heart_rate_bpm: isDog ? 95 : 120,
+      temperature_c: 38.4,
+      resp_rate_rpm: 23,
+      steps_today: 2150,
+      sleep_hours: 12.8,
+      activity_state: '安全区休息中',
+      updated_at: nowIso
+    };
+    db.collar_devices.push(dev);
+    db.collar_tracks.push({
+      id: newId('trk'),
+      pet_id: pet.id,
+      lat: dev.lat,
+      lng: dev.lng,
+      heart_rate_bpm: dev.heart_rate_bpm,
+      temperature_c: dev.temperature_c,
+      recorded_at: nowIso
+    });
+    saveDb(db);
+  }
+  return dev;
+}
+
+function buildCollarResponse(db, pet, dev, ownerLat, ownerLng) {
+  const INTERVAL_META = {
+    60: { label: '1min', mode: '高频实时追踪', battery_days: 2 },
+    300: { label: '5min', mode: '平衡推荐', battery_days: 5 },
+    600: { label: '10min', mode: '日常省电', battery_days: 7 },
+    1800: { label: '30min', mode: '长效守护', battery_days: 12 },
+    3600: { label: '1h', mode: '超长待机', battery_days: 18 }
+  };
+  const intervalSec = Number(dev.update_interval_sec) || 300;
+  const ivMeta = INTERVAL_META[intervalSec] || INTERVAL_META[300];
+  const oLat = ownerLat !== null && ownerLat !== undefined && !isNaN(Number(ownerLat)) ? Number(ownerLat) : Number(dev.fence_lat);
+  const oLng = ownerLng !== null && ownerLng !== undefined && !isNaN(Number(ownerLng)) ? Number(ownerLng) : Number(dev.fence_lng);
+  const distM = calcDistanceMeters(oLat, oLng, Number(dev.lat), Number(dev.lng));
+  const walkMin = Math.max(1, Math.round(distM / 72));
+  const fenceDistM = calcDistanceMeters(Number(dev.fence_lat), Number(dev.fence_lng), Number(dev.lat), Number(dev.lng));
+  const isOutside = Boolean(dev.fence_enabled) && fenceDistM > Number(dev.fence_radius_m);
+
+  const alerts = [];
+  if (isOutside) {
+    alerts.push(`电子围栏提醒：「${pet.name}」已超出安全区（距围栏中心 ${fenceDistM} 米）`);
+  }
+  if (Number(dev.temperature_c) > 39.3) alerts.push(`体温偏高（${Number(dev.temperature_c).toFixed(1)}°C）`);
+  if (Number(dev.battery_pct) <= 15) alerts.push(`项圈电量偏低（${dev.battery_pct}%）`);
+
+  const track = (db.collar_tracks || [])
+    .filter((t) => t.pet_id === pet.id)
+    .sort((a, b) => a.recorded_at.localeCompare(b.recorded_at))
+    .slice(-12);
+
+  return {
+    pet_id: pet.id,
+    pet_name: pet.name,
+    pet_breed: pet.breed,
+    pet_species: pet.species,
+    pet_avatar: pet.avatar_url,
+    device: {
+      collar_sn: dev.collar_sn,
+      device_name: dev.device_name,
+      battery_pct: dev.battery_pct,
+      signal_level: dev.signal_level,
+      online: Boolean(dev.online),
+      activity_state: dev.activity_state,
+      update_interval_sec: intervalSec,
+      update_interval_label: ivMeta.label,
+      update_interval_mode: ivMeta.mode,
+      estimated_battery_days: ivMeta.battery_days,
+      next_update_at: formatIso(new Date(Date.now() + intervalSec * 1000)),
+      updated_at: dev.updated_at
+    },
+    location: {
+      lat: Number(dev.lat),
+      lng: Number(dev.lng),
+      address: dev.address,
+      coord_type: 'gcj02'
+    },
+    owner_location: { lat: oLat, lng: oLng },
+    distance_m: distM,
+    distance_label: fmtDist(distM),
+    walk_minutes: walkMin,
+    distance_source: 'haversine',
+    fence: {
+      enabled: Boolean(dev.fence_enabled),
+      lat: Number(dev.fence_lat),
+      lng: Number(dev.fence_lng),
+      radius_m: Number(dev.fence_radius_m),
+      distance_to_center_m: fenceDistM,
+      is_outside: isOutside
+    },
+    vitals: {
+      heart_rate_bpm: Number(dev.heart_rate_bpm),
+      heart_rate_range: pet.species === 'cat' ? '110-160' : '70-120',
+      temperature_c: Number(Number(dev.temperature_c).toFixed(1)),
+      temperature_range: '38.0-39.2',
+      resp_rate_rpm: Number(dev.resp_rate_rpm),
+      resp_rate_range: '15-30',
+      steps_today: Number(dev.steps_today),
+      sleep_hours: Number(Number(dev.sleep_hours).toFixed(1))
+    },
+    health_status: isOutside ? 'alert' : (alerts.length ? 'attention' : 'normal'),
+    health_alerts: alerts,
+    track,
+    map_provider: 'tencent_map',
+    tencent_map_configured: false
   };
 }
 
@@ -1927,12 +2146,150 @@ function handle(method, pathWithQuery, data) {
     return { group: enrichDiscussionGroup(db, g), messages: msgs };
   }
 
+  // ---------- SMART COLLAR GPS & HEALTH ----------
+  if ((match = path.match(/^\/api\/collar\/([^/]+)\/status$/)) && m === 'GET') {
+    const pet = db.pets.find((p) => p.id === match[1]) || db.pets[0];
+    if (!pet) throw new Error('未找到该宠物档案');
+    const dev = ensureCollarDevice(db, pet);
+    return buildCollarResponse(db, pet, dev, query.owner_lat, query.owner_lng);
+  }
+
+  if ((match = path.match(/^\/api\/collar\/([^/]+)\/telemetry$/)) && m === 'POST') {
+    const pet = db.pets.find((p) => p.id === match[1]) || db.pets[0];
+    if (!pet) throw new Error('未找到该宠物档案');
+    const dev = ensureCollarDevice(db, pet);
+    if (body.lat !== undefined) dev.lat = Number(body.lat);
+    if (body.lng !== undefined) dev.lng = Number(body.lng);
+    if (body.address) dev.address = body.address;
+    if (body.battery_pct !== undefined) dev.battery_pct = Number(body.battery_pct);
+    if (body.signal_level !== undefined) dev.signal_level = Number(body.signal_level);
+    if (body.heart_rate_bpm !== undefined) dev.heart_rate_bpm = Number(body.heart_rate_bpm);
+    if (body.temperature_c !== undefined) dev.temperature_c = Number(body.temperature_c);
+    if (body.resp_rate_rpm !== undefined) dev.resp_rate_rpm = Number(body.resp_rate_rpm);
+    if (body.steps_today !== undefined) dev.steps_today = Number(body.steps_today);
+    if (body.sleep_hours !== undefined) dev.sleep_hours = Number(body.sleep_hours);
+    if (body.activity_state) dev.activity_state = body.activity_state;
+    dev.updated_at = nowIso;
+    db.collar_tracks.push({
+      id: newId('trk'),
+      pet_id: pet.id,
+      lat: dev.lat,
+      lng: dev.lng,
+      heart_rate_bpm: dev.heart_rate_bpm,
+      temperature_c: dev.temperature_c,
+      recorded_at: nowIso
+    });
+    saveDb(db);
+    return buildCollarResponse(db, pet, dev, null, null);
+  }
+
+  if ((match = path.match(/^\/api\/collar\/([^/]+)\/simulate-move$/)) && m === 'POST') {
+    const pet = db.pets.find((p) => p.id === match[1]) || db.pets[0];
+    if (!pet) throw new Error('未找到该宠物档案');
+    const dev = ensureCollarDevice(db, pet);
+    const oLat = body.owner_lat !== undefined && body.owner_lat !== null ? Number(body.owner_lat) : Number(dev.fence_lat);
+    const oLng = body.owner_lng !== undefined && body.owner_lng !== null ? Number(body.owner_lng) : Number(dev.fence_lng);
+    const mode = body.mode || 'walk';
+
+    if (mode === 'nearby') {
+      const ang = Math.random() * Math.PI * 2;
+      const d = 0.0008 + Math.random() * 0.0005;
+      dev.lat = Number((oLat + Math.sin(ang) * d).toFixed(6));
+      dev.lng = Number((oLng + Math.cos(ang) * d * 1.15).toFixed(6));
+      dev.fence_lat = oLat;
+      dev.fence_lng = oLng;
+      dev.activity_state = '在你附近散步探索';
+      dev.address = '距你附近百米草坪活动区';
+    } else if (mode === 'escape') {
+      dev.lat = Number((Number(dev.fence_lat) + 0.0038).toFixed(6));
+      dev.lng = Number((Number(dev.fence_lng) + 0.0022).toFixed(6));
+      dev.activity_state = '快速奔跑中（偏离安全区）';
+      dev.address = '已偏离安全围栏 · 滨江步道外段';
+    } else if (mode === 'return') {
+      dev.lat = Number((oLat + 0.00025).toFixed(6));
+      dev.lng = Number((oLng + 0.00022).toFixed(6));
+      dev.activity_state = '已回到主人身边';
+      dev.address = '主人身边安全活动区';
+    } else {
+      dev.lat = Number((Number(dev.lat) + (Math.random() - 0.48) * 0.0007).toFixed(6));
+      dev.lng = Number((Number(dev.lng) + (Math.random() - 0.48) * 0.0007).toFixed(6));
+      const states = ['草坪散步探索中', '闻嗅花草中', '小跑撒欢中', '树荫歇脚中'];
+      dev.activity_state = states[Math.floor(Math.random() * states.length)];
+    }
+    dev.heart_rate_bpm = Math.max(70, Math.min(165, Number(dev.heart_rate_bpm) + Math.floor(Math.random() * 11) - 5));
+    dev.steps_today = Number(dev.steps_today) + 50 + Math.floor(Math.random() * 110);
+    dev.updated_at = nowIso;
+    db.collar_tracks.push({
+      id: newId('trk'),
+      pet_id: pet.id,
+      lat: dev.lat,
+      lng: dev.lng,
+      heart_rate_bpm: dev.heart_rate_bpm,
+      temperature_c: dev.temperature_c,
+      recorded_at: nowIso
+    });
+    saveDb(db);
+    return buildCollarResponse(db, pet, dev, oLat, oLng);
+  }
+
+  if ((match = path.match(/^\/api\/collar\/([^/]+)\/fence$/)) && m === 'PATCH') {
+    const pet = db.pets.find((p) => p.id === match[1]) || db.pets[0];
+    if (!pet) throw new Error('未找到该宠物档案');
+    const dev = ensureCollarDevice(db, pet);
+    if (body.fence_enabled !== undefined) dev.fence_enabled = Boolean(body.fence_enabled);
+    if (body.fence_radius_m !== undefined) dev.fence_radius_m = Number(body.fence_radius_m);
+    if (body.fence_lat !== undefined) dev.fence_lat = Number(body.fence_lat);
+    if (body.fence_lng !== undefined) dev.fence_lng = Number(body.fence_lng);
+    dev.updated_at = nowIso;
+    saveDb(db);
+    return buildCollarResponse(db, pet, dev, null, null);
+  }
+
+  if ((match = path.match(/^\/api\/collar\/([^/]+)\/settings$/)) && m === 'PATCH') {
+    const pet = db.pets.find((p) => p.id === match[1]) || db.pets[0];
+    if (!pet) throw new Error('未找到该宠物档案');
+    const dev = ensureCollarDevice(db, pet);
+    if (body.update_interval_sec !== undefined) {
+      dev.update_interval_sec = Number(body.update_interval_sec) || 300;
+    }
+    dev.updated_at = nowIso;
+    saveDb(db);
+    return buildCollarResponse(db, pet, dev, null, null);
+  }
+
+  if ((match = path.match(/^\/api\/collar\/([^/]+)\/sync-health$/)) && m === 'POST') {
+    const pet = db.pets.find((p) => p.id === match[1]) || db.pets[0];
+    if (!pet) throw new Error('未找到该宠物档案');
+    const dev = ensureCollarDevice(db, pet);
+    const rec = {
+      id: newId('rec'),
+      pet_id: pet.id,
+      category: 'health',
+      sub_type: '项圈监测',
+      title: `项圈监测：心率${dev.heart_rate_bpm}bpm · 体温${Number(dev.temperature_c).toFixed(1)}°C`,
+      photos: [],
+      note: `智能项圈（${dev.collar_sn}）实时健康同步：心率 ${dev.heart_rate_bpm} bpm，体温 ${Number(dev.temperature_c).toFixed(1)}°C，呼吸 ${dev.resp_rate_rpm} 次/分，今日步数 ${dev.steps_today} 步，位置：${dev.address}。`,
+      amount: null,
+      weight_kg: null,
+      medication_name: null,
+      occurred_at: nowIso,
+      visibility: 'private',
+      hide_sensitive: true,
+      source: 'manual',
+      linked_product_id: null,
+      created_at: nowIso
+    };
+    db.records.unshift(rec);
+    saveDb(db);
+    return { synced: true, record: rec };
+  }
+
   throw new Error(`本地离线模式暂不支持该接口：${m} ${path}`);
 }
 
 function reset() {
   _memCache = buildSeedDb();
-  saveDb(_memCache);
+  // 首帧仅驻留内存，发生数据写入时再落盘，避免冷启动阻塞 wx.setStorageSync
   return _memCache;
 }
 

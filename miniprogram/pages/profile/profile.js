@@ -12,19 +12,38 @@ Page({
     newRemRepeat: 'monthly'
   },
 
-  async onShow() {
+  onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 3 });
     }
-    await this.loadProfile();
+    this.renderFromCacheSync();
+    this.loadProfile();
+  },
+
+  renderFromCacheSync() {
+    const app = getApp();
+    if (!app.globalData.currentPet && typeof app.bootstrapFromLocal === 'function') {
+      app.bootstrapFromLocal();
+    }
+    const pet = app.globalData.currentPet;
+    const patch = { pets: app.globalData.pets, currentPet: pet };
+    if (pet) {
+      const statsRes = api.getCachedPetStatsSync(pet.id);
+      const remRes = api.getCachedRemindersSync(pet.id);
+      if (statsRes) patch.stats = statsRes;
+      if (remRes) patch.reminders = remRes.items || [];
+    }
+    this.setData(patch);
   },
 
   async loadProfile() {
     const app = getApp();
     await app.refreshPets();
     const pet = app.globalData.currentPet;
-    this.setData({ pets: app.globalData.pets, currentPet: pet });
-    if (!pet) return;
+    if (!pet) {
+      this.setData({ pets: app.globalData.pets, currentPet: null });
+      return;
+    }
 
     try {
       const [statsRes, remRes] = await Promise.all([
@@ -32,6 +51,8 @@ Page({
         api.listReminders(pet.id)
       ]);
       this.setData({
+        pets: app.globalData.pets,
+        currentPet: pet,
         stats: statsRes,
         reminders: remRes.items || []
       });
@@ -42,6 +63,7 @@ Page({
 
   switchPet(e) {
     getApp().setCurrentPet(e.currentTarget.dataset.id);
+    this.renderFromCacheSync();
     this.loadProfile();
   },
 

@@ -235,11 +235,11 @@ Page({
             ctx.strokeStyle = '#2F2B28';
             ctx.stroke();
 
-            // 2. 顶部手账标题 + 浅蓝波浪装饰线
+            // 2. 顶部手账标题 + 暖奶油黄装饰线
             ctx.fillStyle = '#2F2B28';
             ctx.font = 'bold 18px sans-serif';
             ctx.fillText('电子宠物档案名片', 24, 42);
-            ctx.strokeStyle = '#CFE3F7';
+            ctx.strokeStyle = '#FCEEC3';
             ctx.lineWidth = 5;
             ctx.beginPath();
             ctx.moveTo(24, 49);
@@ -277,9 +277,9 @@ Page({
             ].filter(Boolean);
             ctx.fillText(metaParts.join(' · '), 92, 108);
 
-            // 4. 疫苗状态马卡龙胶囊
+            // 4. 疫苗状态统一暖奶油胶囊
             drawRoundRect(ctx, 24, 132, W - 48, 32, 16);
-            ctx.fillStyle = '#DDF0DF';
+            ctx.fillStyle = '#FCEEC3';
             ctx.fill();
             ctx.lineWidth = 1.5;
             ctx.strokeStyle = '#2F2B28';

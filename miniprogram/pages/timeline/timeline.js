@@ -19,51 +19,70 @@ Page({
     showOnboarding: false
   },
 
-  async onShow() {
+  onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 1 });
     }
-    await this.loadArchive();
+    // 0ms 缓存直出 + 后台静默同步
+    this.renderFromCacheSync();
+    this.loadArchive();
+  },
+
+  buildArchivePatch(pet, recRes, wtRes) {
+    const groups = ((recRes && recRes.timeline_groups) || []).map((g) => ({
+      month: g.month,
+      records: (g.records || []).map((r) => ({
+        ...r,
+        dateShort: (r.occurred_at || '').slice(5, 10).replace('-', '.'),
+        faceIcon: CAT_FACES[r.category] || '/assets/mascot/cat_face_happy.png',
+        resolvedPhotos: (r.photos || []).map((u) => api.resolveMediaUrl(u))
+      }))
+    }));
+    const pts = (wtRes && wtRes.points) || [];
+    const vals = pts.map((p) => p.weight_kg);
+    const maxW = Math.max(...vals, 1);
+    const minW = Math.min(...vals, 0);
+    const span = Math.max(0.5, maxW - minW);
+    const normalized = pts.map((p) => ({
+      ...p,
+      barPct: Math.round(28 + ((p.weight_kg - minW) / span) * 65)
+    }));
+    return {
+      currentPet: pet,
+      timelineGroups: groups,
+      weightPoints: normalized,
+      maxWeight: maxW,
+      minWeight: minW
+    };
+  },
+
+  renderFromCacheSync() {
+    const app = getApp();
+    if (!app.globalData.currentPet && typeof app.bootstrapFromLocal === 'function') {
+      app.bootstrapFromLocal();
+    }
+    const pet = app.globalData.currentPet;
+    if (!pet) return;
+    const recRes = api.getCachedRecordsSync(pet.id, this.data.category);
+    const wtRes = api.getCachedWeightTrendSync(pet.id);
+    this.setData(this.buildArchivePatch(pet, recRes, wtRes));
   },
 
   async loadArchive() {
     const app = getApp();
     await app.refreshPets();
     const pet = app.globalData.currentPet;
-    this.setData({ currentPet: pet });
-    if (!pet) return;
+    if (!pet) {
+      this.setData({ currentPet: null });
+      return;
+    }
 
     try {
       const [recRes, wtRes] = await Promise.all([
         api.listRecords(pet.id, this.data.category),
         api.getWeightTrend(pet.id)
       ]);
-      const groups = (recRes.timeline_groups || []).map((g) => ({
-        month: g.month,
-        records: g.records.map((r) => ({
-          ...r,
-          dateShort: (r.occurred_at || '').slice(5, 10).replace('-', '.'),
-          faceIcon: CAT_FACES[r.category] || '/assets/mascot/cat_face_happy.png',
-          resolvedPhotos: (r.photos || []).map((u) => api.resolveMediaUrl(u))
-        }))
-      }));
-
-      const pts = wtRes.points || [];
-      const vals = pts.map((p) => p.weight_kg);
-      const maxW = Math.max(...vals, 1);
-      const minW = Math.min(...vals, 0);
-      const span = Math.max(0.5, maxW - minW);
-      const normalized = pts.map((p) => ({
-        ...p,
-        barPct: Math.round(28 + ((p.weight_kg - minW) / span) * 65)
-      }));
-
-      this.setData({
-        timelineGroups: groups,
-        weightPoints: normalized,
-        maxWeight: maxW,
-        minWeight: minW
-      });
+      this.setData(this.buildArchivePatch(pet, recRes, wtRes));
     } catch (e) {
       console.warn(e);
     }

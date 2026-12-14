@@ -84,6 +84,8 @@
   gap: 22rpx;
 }
 .macaron-tile {
+  background: #FFFDF8 !important;
+  border: 2rpx solid #2F2B28;
   border-radius: 36rpx;
   padding: 34rpx 20rpx;
   display: flex;
@@ -91,6 +93,7 @@
   align-items: center;
   justify-content: center;
   min-height: 176rpx;
+  box-shadow: 0 6rpx 0 #F2EAD8;
 }
 .tile-hand-icon {
   width: 96rpx;

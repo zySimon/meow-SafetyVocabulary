@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from server.database import init_db
-from server.routes import ai_triage, discussions, local_events, pets, posts, records, reminders
+from server.routes import ai_triage, collar, discussions, local_events, pets, posts, records, reminders
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 MP_ASSETS_DIR = ROOT_DIR / "miniprogram" / "assets"
@@ -53,6 +53,7 @@ app.include_router(ai_triage.router)
 app.include_router(posts.router)
 app.include_router(local_events.router)
 app.include_router(discussions.router)
+app.include_router(collar.router)
 
 # 托管手绘猫咪透明贴纸素材、日常图标、场景插画、用户上传图片与 Web 1:1 交互预览
 @app.middleware("http")

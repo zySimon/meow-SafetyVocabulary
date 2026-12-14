@@ -207,3 +207,35 @@ class DiscussionMessageCreate(BaseModel):
     author_avatar: str = "/assets/mascot/cat_peeking.png"
     content: str = Field(..., min_length=1, max_length=1000)
     image_url: Optional[str] = None
+
+
+# ---------- Smart Collar GPS & Health Telemetry ----------
+class CollarTelemetryPush(BaseModel):
+    lat: float = Field(..., ge=-90.0, le=90.0)
+    lng: float = Field(..., ge=-180.0, le=180.0)
+    address: Optional[str] = None
+    battery_pct: Optional[int] = Field(default=None, ge=0, le=100)
+    signal_level: Optional[int] = Field(default=None, ge=0, le=4)
+    heart_rate_bpm: Optional[int] = Field(default=None, ge=30, le=280)
+    temperature_c: Optional[float] = Field(default=None, ge=34.0, le=43.0)
+    resp_rate_rpm: Optional[int] = Field(default=None, ge=5, le=120)
+    steps_today: Optional[int] = Field(default=None, ge=0, le=200000)
+    sleep_hours: Optional[float] = Field(default=None, ge=0.0, le=24.0)
+    activity_state: Optional[str] = None
+
+
+class CollarFenceUpdate(BaseModel):
+    fence_enabled: Optional[bool] = None
+    fence_lat: Optional[float] = Field(default=None, ge=-90.0, le=90.0)
+    fence_lng: Optional[float] = Field(default=None, ge=-180.0, le=180.0)
+    fence_radius_m: Optional[int] = Field(default=None, ge=50, le=5000)
+
+
+class CollarSettingsUpdate(BaseModel):
+    update_interval_sec: Literal[60, 300, 600, 1800, 3600] = 300
+
+
+class CollarSimulateRequest(BaseModel):
+    owner_lat: Optional[float] = Field(default=None, ge=-90.0, le=90.0)
+    owner_lng: Optional[float] = Field(default=None, ge=-180.0, le=180.0)
+    mode: Literal["walk", "nearby", "escape", "return"] = "walk"

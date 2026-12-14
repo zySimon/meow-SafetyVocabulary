@@ -9,6 +9,8 @@
   gap: 16rpx;
 }
 .sticker-tile {
+  background: #FFFDF8 !important;
+  border: 2rpx solid #2F2B28;
   border-radius: 28rpx;
   padding: 24rpx 10rpx;
   display: flex;
@@ -16,6 +18,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 204rpx;
+  box-shadow: 0 4rpx 0 #F2EAD8;
 }
 .hub-hint {
   text-align: center;
@@ -210,12 +213,13 @@
 .type-pill {
   padding: 6rpx 16rpx;
   border-radius: 999rpx;
-  background: #D8E8FA;
+  background: #FCEEC3;
   font-size: 21rpx;
   font-weight: 700;
 }
 .pet-summary-chip {
-  background: #DDF0DF;
+  background: #F7F2E7;
+  border: 2rpx solid #E6DFD3;
   border-radius: 18rpx;
   padding: 10rpx 18rpx;
   font-size: 22rpx;
@@ -314,7 +318,7 @@
 .event-city {
   padding: 6rpx 18rpx;
   border-radius: 999rpx;
-  background: #DDF0DF;
+  background: #FCEEC3;
   border: 2rpx solid #2F2B28;
   font-size: 22rpx;
   font-weight: 700;

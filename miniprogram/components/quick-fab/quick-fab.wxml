@@ -1,4 +1,10 @@
-<view class="quick-fab" bindtap="onTap">
-  <image class="fab-cat" src="/assets/mascot/cat_face_vaccine.png" mode="aspectFit" />
-  <text class="fab-label">{{label}}</text>
+<view class="quick-fab {{large ? 'large' : ''}} tone-{{tone}}" bindtap="onTap">
+  <view class="fab-icon-wrap">
+    <image class="fab-cat {{large ? 'large' : ''}}" src="{{icon}}" mode="aspectFit" />
+    <view wx:if="{{liveDot}}" class="fab-live-dot"></view>
+  </view>
+  <view class="fab-texts">
+    <text class="fab-label {{large ? 'large' : ''}}">{{label}}</text>
+    <text wx:if="{{subLabel}}" class="fab-sub">{{subLabel}}</text>
+  </view>
 </view>

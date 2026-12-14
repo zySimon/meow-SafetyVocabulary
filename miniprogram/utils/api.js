@@ -1,8 +1,13 @@
 // miniprogram/utils/api.js
+// 高速缓存优先 (SWR) + 并发请求去重 + 离线兜底 API 客户端
 const localStore = require('./local-store');
 
-// 短暂断网记忆窗口（5 秒），避免本地后端未启动时并发请求重复等待超时
+// 短暂断网记忆窗口（6 秒），避免后端未启动时并发请求重复等待超时
 let _offlineUntil = 0;
+
+// 内存 GET 响应缓存 & 并发去重表（让首帧与 Tab 切换达到 0ms 零等待流畅度）
+const _responseCache = {};
+const _inFlight = {};
 
 function getBaseUrl() {
   try {
@@ -13,9 +18,35 @@ function getBaseUrl() {
   }
 }
 
+function getCachedSync(path) {
+  if (_responseCache[path] !== undefined) {
+    return _responseCache[path];
+  }
+  try {
+    const localVal = localStore.handle('GET', path, null);
+    _responseCache[path] = localVal;
+    return localVal;
+  } catch (e) {
+    return null;
+  }
+}
+
+function invalidateCache(prefix = '') {
+  Object.keys(_responseCache).forEach((k) => {
+    if (!prefix || k.indexOf(prefix) === 0) {
+      delete _responseCache[k];
+    }
+  });
+}
+
 function fallbackLocal(method, path, data, originalErrMsg) {
   try {
     const res = localStore.handle(method, path, data);
+    if (method === 'GET') {
+      _responseCache[path] = res;
+    } else {
+      invalidateCache();
+    }
     return Promise.resolve(res);
   } catch (localErr) {
     return Promise.reject(new Error((localErr && localErr.message) || originalErrMsg || '请求失败'));
@@ -23,16 +54,23 @@ function fallbackLocal(method, path, data, originalErrMsg) {
 }
 
 function request(method, path, data = null) {
-  if (Date.now() < _offlineUntil) {
-    return fallbackLocal(method, path, data);
+  const m = (method || 'GET').toUpperCase();
+
+  // 并发 GET 去重：防止 app.onLaunch + 页面 onShow 重复打相同接口
+  if (m === 'GET' && _inFlight[path]) {
+    return _inFlight[path];
   }
 
-  return new Promise((resolve, reject) => {
-    const timeoutMs = path && path.indexOf('/api/ai/triage') === 0 ? 15000 : 3500;
+  if (Date.now() < _offlineUntil) {
+    return fallbackLocal(m, path, data);
+  }
+
+  const promise = new Promise((resolve, reject) => {
+    const timeoutMs = path && path.indexOf('/api/ai/triage') === 0 ? 15000 : 2500;
     try {
       wx.request({
         url: `${getBaseUrl()}${path}`,
-        method,
+        method: m,
         data,
         timeout: timeoutMs,
         header: { 'Content-Type': 'application/json' },
@@ -40,29 +78,44 @@ function request(method, path, data = null) {
           try {
             if (res && res.statusCode >= 200 && res.statusCode < 300) {
               _offlineUntil = 0;
-              resolve(res.data || {});
+              const body = res.data || {};
+              if (m === 'GET') {
+                _responseCache[path] = body;
+              } else {
+                invalidateCache();
+              }
+              resolve(body);
             } else if (res && res.statusCode >= 500) {
-              _offlineUntil = Date.now() + 5000;
-              fallbackLocal(method, path, data, `服务异常 (${res.statusCode})`).then(resolve).catch(reject);
+              _offlineUntil = Date.now() + 6000;
+              fallbackLocal(m, path, data, `服务异常 (${res.statusCode})`).then(resolve).catch(reject);
             } else {
               const detail = res && res.data && typeof res.data === 'object' ? res.data.detail : '';
               reject(new Error(detail || `请求失败 (${res ? res.statusCode : 'unknown'})`));
             }
           } catch (err) {
-            fallbackLocal(method, path, data, err && err.message).then(resolve).catch(reject);
+            fallbackLocal(m, path, data, err && err.message).then(resolve).catch(reject);
           }
         },
         fail(err) {
-          // 本地 FastAPI 未启动或网络不可达时，自动无缝切换至本地预置离线库
-          _offlineUntil = Date.now() + 5000;
-          fallbackLocal(method, path, data, err && err.errMsg).then(resolve).catch(reject);
+          _offlineUntil = Date.now() + 6000;
+          fallbackLocal(m, path, data, err && err.errMsg).then(resolve).catch(reject);
         }
       });
     } catch (syncErr) {
-      _offlineUntil = Date.now() + 5000;
-      fallbackLocal(method, path, data, syncErr && syncErr.message).then(resolve).catch(reject);
+      _offlineUntil = Date.now() + 6000;
+      fallbackLocal(m, path, data, syncErr && syncErr.message).then(resolve).catch(reject);
     }
   });
+
+  if (m === 'GET') {
+    _inFlight[path] = promise;
+    const clear = () => {
+      if (_inFlight[path] === promise) delete _inFlight[path];
+    };
+    promise.then(clear, clear);
+  }
+
+  return promise;
 }
 
 function resolveMediaUrl(url) {
@@ -99,13 +152,11 @@ function uploadPhoto(filePath) {
               resolve(parsed);
               return;
             }
-          } catch (e) {
-            // fallback to local temp file
-          }
+          } catch (e) {}
           resolve({ url: filePath, full_url: filePath, localFallback: true });
         },
         fail() {
-          _offlineUntil = Date.now() + 5000;
+          _offlineUntil = Date.now() + 6000;
           resolve({ url: filePath, full_url: filePath, localFallback: true });
         }
       });
@@ -149,33 +200,52 @@ function exportPetPdf(petId) {
   });
 }
 
+function collarStatusPath(petId, ownerLat = null, ownerLng = null) {
+  const qs = [];
+  if (ownerLat !== null && ownerLat !== undefined) qs.push(`owner_lat=${encodeURIComponent(ownerLat)}`);
+  if (ownerLng !== null && ownerLng !== undefined) qs.push(`owner_lng=${encodeURIComponent(ownerLng)}`);
+  const suffix = qs.length ? `?${qs.join('&')}` : '';
+  return `/api/collar/${encodeURIComponent(petId)}/status${suffix}`;
+}
+
 module.exports = {
   getBaseUrl,
   resolveMediaUrl,
+  getCachedSync,
+  invalidateCache,
+
   // Pets
   listPets: () => request('GET', '/api/pets'),
+  getCachedPetsSync: () => getCachedSync('/api/pets'),
   createPet: (payload) => request('POST', '/api/pets', payload),
   updatePet: (id, payload) => request('PATCH', `/api/pets/${id}`, payload),
   getPetCard: (id, view = 'owner') => request('GET', `/api/pets/${id}/card?view=${view}`),
   getPetStats: (id) => request('GET', `/api/pets/${id}/stats`),
+  getCachedPetStatsSync: (id) => getCachedSync(`/api/pets/${id}/stats`),
   getWeightTrend: (id) => request('GET', `/api/pets/${id}/weight-trend`),
+  getCachedWeightTrendSync: (id) => getCachedSync(`/api/pets/${id}/weight-trend`),
   exportPetPdf,
 
   // Records
   listRecords: (petId, category = 'all') =>
     request('GET', `/api/records?pet_id=${encodeURIComponent(petId || '')}&category=${encodeURIComponent(category)}`),
+  getCachedRecordsSync: (petId, category = 'all') =>
+    getCachedSync(`/api/records?pet_id=${encodeURIComponent(petId || '')}&category=${encodeURIComponent(category)}`),
   createRecord: (payload) => request('POST', '/api/records', payload),
   uploadPhoto,
 
   // Reminders
   listReminders: (petId = '', status = 'all') =>
     request('GET', `/api/reminders?pet_id=${encodeURIComponent(petId)}&status=${encodeURIComponent(status)}`),
+  getCachedRemindersSync: (petId = '', status = 'all') =>
+    getCachedSync(`/api/reminders?pet_id=${encodeURIComponent(petId)}&status=${encodeURIComponent(status)}`),
   createReminder: (payload) => request('POST', '/api/reminders', payload),
   reminderAction: (id, payload) => request('POST', `/api/reminders/${id}/action`, payload),
 
   // AI Triage
   runAiTriage: (payload) => request('POST', '/api/ai/triage', payload),
   listAiHistory: (petId = '') => request('GET', `/api/ai/triage/history?pet_id=${encodeURIComponent(petId)}`),
+  getCachedAiHistorySync: (petId = '') => getCachedSync(`/api/ai/triage/history?pet_id=${encodeURIComponent(petId)}`),
   saveTriageRecord: (logId) => request('POST', `/api/ai/triage/${logId}/save-record`, {}),
   createTriageReminder: (logId, payload = {}) => request('POST', `/api/ai/triage/${logId}/create-reminder`, payload),
 
@@ -202,5 +272,16 @@ module.exports = {
   getDiscussionDetail: (id) => request('GET', `/api/discussions/${id}`),
   toggleJoinDiscussion: (id) => request('POST', `/api/discussions/${id}/join`, {}),
   postDiscussionMessage: (id, payload) => request('POST', `/api/discussions/${id}/messages`, payload),
-  saveDiscussionMsgToPet: (msgId, payload) => request('POST', `/api/discussions/messages/${msgId}/save-to-pet`, payload)
+  saveDiscussionMsgToPet: (msgId, payload) => request('POST', `/api/discussions/messages/${msgId}/save-to-pet`, payload),
+
+  // Smart Collar GPS & Health Monitoring
+  getCollarStatus: (petId, ownerLat = null, ownerLng = null) =>
+    request('GET', collarStatusPath(petId, ownerLat, ownerLng)),
+  getCachedCollarStatusSync: (petId, ownerLat = null, ownerLng = null) =>
+    getCachedSync(collarStatusPath(petId, ownerLat, ownerLng)),
+  pushCollarTelemetry: (petId, payload) => request('POST', `/api/collar/${encodeURIComponent(petId)}/telemetry`, payload),
+  simulateCollarMove: (petId, payload = {}) => request('POST', `/api/collar/${encodeURIComponent(petId)}/simulate-move`, payload),
+  updateCollarFence: (petId, payload) => request('PATCH', `/api/collar/${encodeURIComponent(petId)}/fence`, payload),
+  updateCollarSettings: (petId, payload) => request('PATCH', `/api/collar/${encodeURIComponent(petId)}/settings`, payload),
+  syncCollarHealth: (petId) => request('POST', `/api/collar/${encodeURIComponent(petId)}/sync-health`, {})
 };

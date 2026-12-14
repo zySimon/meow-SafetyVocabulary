@@ -47,7 +47,7 @@
 .photo-btn {
   padding: 8rpx 20rpx;
   border-radius: 999rpx;
-  background: #D8E8FA;
+  background: #FCEEC3;
   border: 2rpx solid #2F2B28;
   font-size: 23rpx;
   font-weight: 600;

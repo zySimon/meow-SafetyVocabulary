@@ -1,7 +1,7 @@
 .quick-fab {
   position: fixed;
-  right: 28rpx;
-  bottom: 152rpx;
+  right: 26rpx;
+  bottom: 148rpx;
   display: flex;
   align-items: center;
   gap: 10rpx;
@@ -9,15 +9,65 @@
   border: 2rpx solid #2F2B28;
   border-radius: 999rpx;
   padding: 12rpx 22rpx 12rpx 14rpx;
-  box-shadow: 0 6rpx 16rpx rgba(47, 43, 40, 0.14);
+  box-shadow: 0 6rpx 16rpx rgba(47, 43, 40, 0.16);
   z-index: 90;
+}
+.quick-fab.tone-mint {
+  background: #FCEEC3;
+}
+.quick-fab.large {
+  right: 24rpx;
+  bottom: 144rpx;
+  border-width: 3rpx;
+  border-radius: 36rpx;
+  padding: 14rpx 24rpx 14rpx 16rpx;
+  gap: 14rpx;
+  box-shadow: 0 10rpx 22rpx rgba(47, 43, 40, 0.18), 0 6rpx 0 #2F2B28;
+}
+.fab-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .fab-cat {
   width: 48rpx;
   height: 44rpx;
 }
+.fab-cat.large {
+  width: 92rpx;
+  height: 84rpx;
+}
+.fab-live-dot {
+  position: absolute;
+  top: 2rpx;
+  right: 2rpx;
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  background: #22C55E;
+  border: 3rpx solid #FFFFFF;
+  box-shadow: 0 0 0 4rpx rgba(34, 197, 94, 0.28);
+}
+.fab-texts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
 .fab-label {
   font-size: 24rpx;
   font-weight: 700;
   color: #2F2B28;
+  line-height: 1.2;
+}
+.fab-label.large {
+  font-size: 28rpx;
+  font-weight: 800;
+}
+.fab-sub {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #5A534D;
+  margin-top: 4rpx;
+  line-height: 1.2;
 }

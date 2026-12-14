@@ -251,6 +251,42 @@ def init_db() -> None:
                 created_at TEXT NOT NULL,
                 FOREIGN KEY (group_id) REFERENCES discussion_groups(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS collar_devices (
+                pet_id TEXT PRIMARY KEY,
+                collar_sn TEXT NOT NULL,
+                device_name TEXT NOT NULL DEFAULT '毛孩子智能项圈 Pro',
+                battery_pct INTEGER NOT NULL DEFAULT 88,
+                signal_level INTEGER NOT NULL DEFAULT 4,
+                online INTEGER NOT NULL DEFAULT 1,
+                lat REAL NOT NULL,
+                lng REAL NOT NULL,
+                address TEXT NOT NULL DEFAULT '上海市徐汇区滨江宠物友好草坪',
+                fence_enabled INTEGER NOT NULL DEFAULT 1,
+                fence_lat REAL NOT NULL,
+                fence_lng REAL NOT NULL,
+                fence_radius_m INTEGER NOT NULL DEFAULT 300,
+                heart_rate_bpm INTEGER NOT NULL DEFAULT 118,
+                temperature_c REAL NOT NULL DEFAULT 38.4,
+                resp_rate_rpm INTEGER NOT NULL DEFAULT 24,
+                steps_today INTEGER NOT NULL DEFAULT 3420,
+                sleep_hours REAL NOT NULL DEFAULT 13.6,
+                activity_state TEXT NOT NULL DEFAULT '草坪探索中',
+                update_interval_sec INTEGER NOT NULL DEFAULT 300,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS collar_tracks (
+                id TEXT PRIMARY KEY,
+                pet_id TEXT NOT NULL,
+                lat REAL NOT NULL,
+                lng REAL NOT NULL,
+                heart_rate_bpm INTEGER,
+                temperature_c REAL,
+                recorded_at TEXT NOT NULL,
+                FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
+            );
             """
         )
 
@@ -263,6 +299,14 @@ def init_db() -> None:
         dg_count = conn.execute("SELECT COUNT(*) FROM discussion_groups").fetchone()[0]
         if dg_count == 0:
             _seed_discussion_groups(conn)
+
+        # 确保智能项圈 GPS 与健康监测默认设备种子存在 + 平滑补齐 update_interval_sec 字段
+        collar_cols = {r[1] for r in conn.execute("PRAGMA table_info(collar_devices)").fetchall()}
+        if "update_interval_sec" not in collar_cols:
+            conn.execute("ALTER TABLE collar_devices ADD COLUMN update_interval_sec INTEGER NOT NULL DEFAULT 300")
+        collar_count = conn.execute("SELECT COUNT(*) FROM collar_devices").fetchone()[0]
+        if collar_count == 0:
+            _seed_collar_devices(conn)
 
 
 def _seed_demo_data(conn: sqlite3.Connection) -> None:
@@ -1023,6 +1067,129 @@ def _seed_discussion_groups(conn: sqlite3.Connection) -> None:
         """,
         messages,
     )
+
+
+def _seed_collar_devices(conn: sqlite3.Connection) -> None:
+    """为默认示例宠物预置智能项圈 GPS 轨迹与健康监测体征数据（GCJ-02 坐标系，适配腾讯地图）。"""
+    now = datetime.now()
+    ts = now.strftime("%Y-%m-%dT%H:%M:%S")
+    existing_pets = {r["id"] for r in conn.execute("SELECT id FROM pets").fetchall()}
+
+    # 主人默认演示基准点：上海徐汇滨江 (31.181800, 121.457800)
+    # 团子在东北方向约 132 米，豆包在西北方向约 215 米
+    devices = []
+    tracks = []
+
+    if "pet_tuanzi" in existing_pets:
+        devices.append(
+            (
+                "pet_tuanzi",
+                "MC-GPS-2026-8801",
+                "毛孩子智能项圈 Pro · 奶酪黄",
+                88,
+                4,
+                1,
+                31.182680,
+                121.458760,
+                "上海市徐汇区龙腾大道滨江宠物草坪东侧",
+                1,
+                31.181800,
+                121.457800,
+                300,
+                122,
+                38.4,
+                24,
+                3480,
+                13.5,
+                "草坪散步探索中",
+                ts,
+            )
+        )
+        tuanzi_pts = [
+            (31.181920, 121.457920, 114, 38.3, 25),
+            (31.182110, 121.458140, 118, 38.3, 18),
+            (31.182340, 121.458360, 125, 38.4, 12),
+            (31.182510, 121.458590, 124, 38.4, 6),
+            (31.182680, 121.458760, 122, 38.4, 1),
+        ]
+        for idx, (lat, lng, hr, temp, mins_ago) in enumerate(tuanzi_pts, start=1):
+            tracks.append(
+                (
+                    f"trk_tuanzi_{idx}",
+                    "pet_tuanzi",
+                    lat,
+                    lng,
+                    hr,
+                    temp,
+                    (now - timedelta(minutes=mins_ago)).strftime("%Y-%m-%dT%H:%M:%S"),
+                )
+            )
+
+    if "pet_doubao" in existing_pets:
+        devices.append(
+            (
+                "pet_doubao",
+                "MC-GPS-2026-8802",
+                "毛孩子智能项圈 Pro · 薄荷绿",
+                76,
+                4,
+                1,
+                31.183320,
+                121.456420,
+                "上海市徐汇区滨江绿地飞盘草坪西侧",
+                1,
+                31.181800,
+                121.457800,
+                350,
+                96,
+                38.6,
+                22,
+                6820,
+                11.2,
+                "奔跑玩耍中",
+                ts,
+            )
+        )
+        doubao_pts = [
+            (31.182050, 121.457500, 88, 38.5, 22),
+            (31.182480, 121.457120, 94, 38.5, 14),
+            (31.182960, 121.456750, 102, 38.6, 7),
+            (31.183320, 121.456420, 96, 38.6, 1),
+        ]
+        for idx, (lat, lng, hr, temp, mins_ago) in enumerate(doubao_pts, start=1):
+            tracks.append(
+                (
+                    f"trk_doubao_{idx}",
+                    "pet_doubao",
+                    lat,
+                    lng,
+                    hr,
+                    temp,
+                    (now - timedelta(minutes=mins_ago)).strftime("%Y-%m-%dT%H:%M:%S"),
+                )
+            )
+
+    if devices:
+        conn.executemany(
+            """
+            INSERT OR IGNORE INTO collar_devices (
+                pet_id, collar_sn, device_name, battery_pct, signal_level, online,
+                lat, lng, address, fence_enabled, fence_lat, fence_lng, fence_radius_m,
+                heart_rate_bpm, temperature_c, resp_rate_rpm, steps_today, sleep_hours,
+                activity_state, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            devices,
+        )
+    if tracks:
+        conn.executemany(
+            """
+            INSERT OR IGNORE INTO collar_tracks (
+                id, pet_id, lat, lng, heart_rate_bpm, temperature_c, recorded_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            tracks,
+        )
 
 
 def row_to_pet(row: sqlite3.Row) -> dict[str, Any]:

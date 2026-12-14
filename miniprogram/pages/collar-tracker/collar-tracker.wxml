@@ -1,0 +1,244 @@
+<view class="page-shell collar-page">
+  <!-- 顶部多宠切换 + 在线状态 -->
+  <view class="flex-between mb-16">
+    <scroll-view scroll-x class="pet-pills-scroll">
+      <view class="pet-pills-row">
+        <view
+          wx:for="{{pets}}"
+          wx:key="id"
+          class="pet-pill {{currentPet && currentPet.id === item.id ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="switchPet"
+        >
+          <text>{{item.name}} · {{item.breed}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="online-chip {{collar && collar.device.online ? 'online' : ''}}">
+      <view class="live-dot"></view>
+      <text>{{collar && collar.device.online ? '项圈在线' : '离线'}}</text>
+    </view>
+  </view>
+
+  <!-- 核心距离高亮大卡：一眼看清宠物在哪、距我多少米 -->
+  <view class="distance-hero {{collar && collar.fence.is_outside ? 'alert' : ''}}" wx:if="{{collar}}">
+    <view class="hero-top-row">
+      <view class="flex-row" style="gap: 16rpx;">
+        <image class="hero-pet-avatar" src="{{petAvatarResolved}}" mode="aspectFit" />
+        <view>
+          <text class="hero-kicker">{{collar.pet_name}} 当前位置 · {{collar.device.activity_state}}</text>
+          <view class="distance-big-row">
+            <text class="distance-prefix">距离我</text>
+            <text class="distance-num">{{distanceLabel}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="walk-pill">
+        <text>步行约 {{walkMinutes}} 分钟</text>
+      </view>
+    </view>
+
+    <view class="address-bar mt-16">
+      <text class="addr-txt">📍 {{displayAddress}}</text>
+      <text class="upd-txt">更新 {{updatedTimeShort}}</text>
+    </view>
+
+    <view class="device-meta-row mt-16">
+      <text class="meta-chip">🔋 电量 {{collar.device.battery_pct}}%</text>
+      <text class="meta-chip">📶 GPS信号 {{signalBars}}</text>
+      <text class="meta-chip">⏱ 频率 {{intervalLabel}}</text>
+      <text class="meta-chip">🏷 {{collar.device.collar_sn}}</text>
+    </view>
+  </view>
+
+  <!-- 越界或健康异常预警横幅 -->
+  <view class="red-alert-banner mt-16" wx:if="{{collar && collar.health_alerts.length}}">
+    <text style="font-weight:800; font-size:27rpx; display:block;">⚠️ 智能项圈实时预警</text>
+    <text wx:for="{{collar.health_alerts}}" wx:key="*this" style="display:block; font-size:24rpx; margin-top:6rpx;">• {{item}}</text>
+  </view>
+
+  <!-- 腾讯地图实时直观可视化区 -->
+  <view class="map-frame mt-24">
+    <map
+      id="petCollarMap"
+      class="collar-map"
+      latitude="{{mapLat}}"
+      longitude="{{mapLng}}"
+      scale="{{mapScale}}"
+      markers="{{markers}}"
+      polyline="{{polylines}}"
+      circles="{{circles}}"
+      include-points="{{includePoints}}"
+      show-location="{{true}}"
+      enable-zoom="{{true}}"
+      enable-scroll="{{true}}"
+      bindmarkertap="onMarkerTap"
+    ></map>
+    <view class="map-footer-strip">
+      <text class="map-tag">腾讯地图 · {{routeSourceLabel}}</text>
+      <text class="map-tag">下次自动刷新 {{countdownText}}</text>
+    </view>
+  </view>
+
+  <!-- 地图核心操作栏 -->
+  <view class="map-actions-grid mt-16">
+    <view class="act-btn primary" bindtap="startInAppNavigation">🧭 导航去找TA</view>
+    <view class="act-btn" bindtap="refreshNow">📡 立即定位</view>
+    <view class="act-btn {{autoRefreshEnabled ? 'tracking' : ''}}" bindtap="toggleAutoRefresh">
+      {{autoRefreshEnabled ? '⏱ 自动(' + intervalLabel + ')' : '▶ 开启自动'}}
+    </view>
+  </view>
+
+  <!-- 页内实时寻宠方向指引卡（彻底解决开发者工具 wx.openLocation 白屏问题，真机也可一键唤起外置地图） -->
+  <view class="nav-guide-card mt-16" wx:if="{{navGuidanceOpen && collar}}">
+    <view class="flex-between">
+      <view class="flex-row" style="gap: 16rpx;">
+        <view class="compass-badge">
+          <text class="compass-arrow" style="transform: rotate({{bearingDeg}}deg);">↑</text>
+        </view>
+        <view>
+          <text class="nav-guide-title">朝{{bearingText}}走 {{distanceLabel}}</text>
+          <text class="muted-text" style="display:block; margin-top:4rpx;">预计步行约 {{walkMinutes}} 分钟 · 方位角 {{bearingDeg}}°</text>
+        </view>
+      </view>
+      <text class="nav-close" bindtap="closeNavGuidance">✕</text>
+    </view>
+    <text class="nav-coord-line mt-16">目标坐标（GCJ-02）：{{coordText}} · {{displayAddress}}</text>
+    <view class="nav-guide-actions mt-16">
+      <view class="nav-sub-btn dark" bindtap="openSystemMapApp">调起微信内置地图（真机）</view>
+      <view class="nav-sub-btn" bindtap="copyPetLocation">复制地址/坐标</view>
+    </view>
+    <text class="nav-hint mt-16">提示：微信开发者工具使用游客号(touristappid)时内置地图页易白屏，真机预览或切换正式 AppID 后点击上方按钮可直接跳转腾讯/高德/百度导航。</text>
+  </view>
+
+  <!-- 项圈定位与监测更新频率配置（1min / 5min / 10min / 30min / 1h） -->
+  <view class="sketch-card mt-24" wx:if="{{collar}}">
+    <view class="flex-between mb-16">
+      <view>
+        <text class="sec-title">定位与监测更新频率</text>
+        <text class="muted-text" style="display:block; margin-top:4rpx;">当前：{{intervalMode}} · 预计项圈续航约 {{batteryDays}} 天</text>
+      </view>
+      <text class="freq-countdown-pill">{{countdownText}}</text>
+    </view>
+
+    <view class="freq-grid">
+      <view
+        wx:for="{{frequencyOptions}}"
+        wx:key="sec"
+        class="freq-pill {{updateIntervalSec === item.sec ? 'active' : ''}}"
+        data-sec="{{item.sec}}"
+        bindtap="selectUpdateInterval"
+      >
+        <text class="freq-main">{{item.label}}</text>
+        <text class="freq-sub">{{item.tag}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 项圈模拟与调试条（无硬件在身边时也可秒测移动/贴近/越界告警） -->
+  <view class="sim-bar mt-16">
+    <text class="sim-label">项圈实时测试：</text>
+    <view class="sim-chip" data-mode="walk" bindtap="simulateMove">🐾 走动上报</view>
+    <view class="sim-chip" data-mode="nearby" bindtap="simulateMove">📍 移到我附近</view>
+    <view class="sim-chip warn" data-mode="escape" bindtap="simulateMove">🚨 模拟越界</view>
+    <view class="sim-chip safe" data-mode="return" bindtap="simulateMove">🏠 回到身边</view>
+  </view>
+
+  <!-- 智能项圈健康监测面板 -->
+  <view class="sketch-card mt-24" wx:if="{{collar}}">
+    <view class="flex-between mb-16">
+      <view>
+        <text class="sec-title">项圈健康监测</text>
+        <text class="muted-text" style="display:block; margin-top:4rpx;">24 小时传感器体征采集 · 自动同步档案</text>
+      </view>
+      <view class="health-pill {{collar.health_status === 'normal' ? 'ok' : 'warn'}}">
+        {{collar.health_status === 'normal' ? '✓ 体征平稳' : '! 请留意状态'}}
+      </view>
+    </view>
+
+    <view class="vitals-grid">
+      <view class="vital-tile tile-pink">
+        <text class="vital-label">实时心率</text>
+        <view class="vital-val-row">
+          <text class="vital-val">{{collar.vitals.heart_rate_bpm}}</text>
+          <text class="vital-unit">bpm</text>
+        </view>
+        <text class="vital-ref">参考 {{collar.vitals.heart_rate_range}}</text>
+      </view>
+
+      <view class="vital-tile tile-yellow">
+        <text class="vital-label">体表体温</text>
+        <view class="vital-val-row">
+          <text class="vital-val">{{tempText}}</text>
+          <text class="vital-unit">°C</text>
+        </view>
+        <text class="vital-ref">参考 {{collar.vitals.temperature_range}}</text>
+      </view>
+
+      <view class="vital-tile tile-sky">
+        <text class="vital-label">静息呼吸</text>
+        <view class="vital-val-row">
+          <text class="vital-val">{{collar.vitals.resp_rate_rpm}}</text>
+          <text class="vital-unit">次/分</text>
+        </view>
+        <text class="vital-ref">参考 {{collar.vitals.resp_rate_range}}</text>
+      </view>
+
+      <view class="vital-tile tile-mint">
+        <text class="vital-label">今日步数</text>
+        <view class="vital-val-row">
+          <text class="vital-val">{{stepsText}}</text>
+          <text class="vital-unit">步</text>
+        </view>
+        <text class="vital-ref">{{collar.device.activity_state}}</text>
+      </view>
+
+      <view class="vital-tile tile-lavender">
+        <text class="vital-label">今日睡眠</text>
+        <view class="vital-val-row">
+          <text class="vital-val">{{sleepText}}</text>
+          <text class="vital-unit">小时</text>
+        </view>
+        <text class="vital-ref">深睡比例良好</text>
+      </view>
+
+      <view class="vital-tile tile-aqua">
+        <text class="vital-label">电子围栏</text>
+        <view class="vital-val-row">
+          <text class="vital-val">{{collar.fence.radius_m}}</text>
+          <text class="vital-unit">米</text>
+        </view>
+        <text class="vital-ref">{{collar.fence.is_outside ? '⚠️ 已出圈' : '✓ 安全区内'}}</text>
+      </view>
+    </view>
+
+    <!-- 电子安全围栏快捷控制 -->
+    <view class="fence-panel mt-24">
+      <view class="flex-between">
+        <view>
+          <text style="font-weight:700; font-size:26rpx;">安全电子围栏守护</text>
+          <text class="muted-text" style="display:block;">超出半径立即弹出红色越界预警</text>
+        </view>
+        <switch checked="{{collar.fence.enabled}}" color="#332E2B" bindchange="toggleFenceEnabled" />
+      </view>
+      <view class="radius-row mt-16" wx:if="{{collar.fence.enabled}}">
+        <view class="radius-pill {{collar.fence.radius_m === 150 ? 'active' : ''}}" data-radius="150" bindtap="changeFenceRadius">150m</view>
+        <view class="radius-pill {{collar.fence.radius_m === 300 ? 'active' : ''}}" data-radius="300" bindtap="changeFenceRadius">300m</view>
+        <view class="radius-pill {{collar.fence.radius_m === 500 ? 'active' : ''}}" data-radius="500" bindtap="changeFenceRadius">500m</view>
+        <view class="radius-pill {{collar.fence.radius_m === 1000 ? 'active' : ''}}" data-radius="1000" bindtap="changeFenceRadius">1km</view>
+      </view>
+    </view>
+
+    <!-- 一键沉淀健康档案闭环 -->
+    <view class="sketch-cta-btn mt-24" bindtap="syncHealthToArchive">
+      {{syncedArchive ? '✓ 今日项圈体征已存入健康档案' : '同步今日项圈健康监测至成长档案 ★'}}
+    </view>
+  </view>
+
+  <!-- 腾讯地图 & 硬件项圈接入说明小贴士 -->
+  <view class="dev-tip-card mt-24">
+    <text class="dev-tip-title">腾讯地图 API 与硬件项圈接入就绪</text>
+    <text class="dev-tip-body">• 硬件上报接口：POST /api/collar/{{currentPet ? currentPet.id : 'pet_tuanzi'}}/telemetry</text>
+    <text class="dev-tip-body">• 频率下发接口：PATCH /api/collar/{{currentPet ? currentPet.id : 'pet_tuanzi'}}/settings（返回 update_interval_sec）</text>
+  </view>
+</view>

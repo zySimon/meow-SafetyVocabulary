@@ -112,6 +112,14 @@
     </view>
   </view>
 
-  <quick-fab label="AI查病" bind:tapfab="openAiVet" />
+  <quick-fab
+    label="宠物在哪"
+    subLabel="{{collarDistBadge}}"
+    icon="/assets/mascot/cat_face_happy.png"
+    large="{{true}}"
+    liveDot="{{true}}"
+    tone="mint"
+    bind:tapfab="openCollarTracker"
+  />
   <onboarding-modal visible="{{showOnboarding}}" bind:close="onOnboardingClose" bind:created="onPetCreated" />
 </view>

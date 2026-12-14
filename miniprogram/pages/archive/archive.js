@@ -9,6 +9,7 @@ Page({
     currentPet: null,
     nextReminder: null,
     overdueCount: 0,
+    collarDistBadge: '实时定位',
     showCatBubble: false,
     showOnboarding: false,
     showCompleteModal: false,
@@ -29,50 +30,88 @@ Page({
 
   onLoad() {
     const now = new Date();
-    this.setData({
-      dateText: `${now.getMonth() + 1}月${now.getDate()}日 ${WEEKDAYS[now.getDay()]}`
-    });
+    const dateText = `${now.getMonth() + 1}月${now.getDate()}日 ${WEEKDAYS[now.getDay()]}`;
+    // 0ms 首帧同步渲染（对标爪友圈秒开体验，单次 setData 零白屏）
+    const app = getApp();
+    if (!app.globalData.currentPet && typeof app.bootstrapFromLocal === 'function') {
+      app.bootstrapFromLocal();
+    }
+    this.renderFromCacheSync(dateText);
   },
 
-  async onShow() {
+  onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 0 });
     }
-    await this.loadData();
+    this.renderFromCacheSync();
+    this.syncInBackground();
   },
 
-  async loadData() {
+  renderFromCacheSync(overrideDateText) {
     const app = getApp();
-    await app.refreshPets();
+    const pets = app.globalData.pets || [];
     const currentPet = app.globalData.currentPet;
-    this.setData({
-      pets: app.globalData.pets,
-      currentPet
-    });
+    const patch = { pets, currentPet };
+    if (overrideDateText) patch.dateText = overrideDateText;
 
+    if (currentPet) {
+      const remRes = api.getCachedRemindersSync(currentPet.id);
+      const collarRes = api.getCachedCollarStatusSync(currentPet.id);
+      const next = remRes && remRes.next_up ? { ...remRes.next_up } : null;
+      if (next) {
+        next.timeLabel = (next.next_trigger_at || '').slice(11, 16) || '19:00';
+      }
+      patch.nextReminder = next;
+      patch.overdueCount = (remRes && remRes.overdue_count) || 0;
+      patch.collarDistBadge =
+        collarRes && collarRes.distance_label ? `距我 ${collarRes.distance_label}` : '项圈定位';
+    } else {
+      patch.nextReminder = null;
+      patch.overdueCount = 0;
+    }
+    this.setData(patch);
+  },
+
+  async syncInBackground(force = false) {
+    const app = getApp();
+    await app.refreshPets(force);
+    const currentPet = app.globalData.currentPet;
     if (!currentPet) {
-      this.setData({ nextReminder: null, overdueCount: 0 });
+      this.setData({ pets: app.globalData.pets, currentPet: null, nextReminder: null, overdueCount: 0 });
       return;
     }
     try {
-      const remRes = await api.listReminders(currentPet.id);
-      const next = remRes.next_up;
+      const [remRes, collarRes] = await Promise.all([
+        api.listReminders(currentPet.id),
+        api.getCollarStatus(currentPet.id).catch(() => null)
+      ]);
+      const next = remRes && remRes.next_up ? { ...remRes.next_up } : null;
       if (next) {
         next.timeLabel = (next.next_trigger_at || '').slice(11, 16) || '19:00';
       }
       this.setData({
+        pets: app.globalData.pets,
+        currentPet,
         nextReminder: next,
-        overdueCount: remRes.overdue_count || 0
+        overdueCount: (remRes && remRes.overdue_count) || 0,
+        collarDistBadge:
+          collarRes && collarRes.distance_label ? `距我 ${collarRes.distance_label}` : '项圈定位'
       });
     } catch (e) {
       console.warn(e);
     }
   },
 
+  async loadData() {
+    this.renderFromCacheSync();
+    await this.syncInBackground(true);
+  },
+
   switchPet(e) {
     const petId = e.currentTarget.dataset.id;
     getApp().setCurrentPet(petId);
-    this.loadData();
+    this.renderFromCacheSync();
+    this.syncInBackground(false);
   },
 
   ensurePetThen(callback) {
@@ -103,6 +142,10 @@ Page({
 
   openAiVet() {
     wx.navigateTo({ url: '/pages/ai-vet/ai-vet' });
+  },
+
+  openCollarTracker() {
+    wx.navigateTo({ url: '/pages/collar-tracker/collar-tracker' });
   },
 
   noop() {},

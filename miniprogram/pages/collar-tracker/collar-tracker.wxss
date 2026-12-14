@@ -1,0 +1,445 @@
+.collar-page {
+  padding-bottom: 64rpx;
+}
+.pet-pills-scroll {
+  width: 500rpx;
+  white-space: nowrap;
+}
+.pet-pills-row {
+  display: inline-flex;
+  gap: 12rpx;
+}
+.pet-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #DCD6CC;
+  font-size: 24rpx;
+  color: #7A746E;
+}
+.pet-pill.active {
+  background: #332E2B;
+  border-color: #332E2B;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.online-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #F3EFE6;
+  border: 2rpx solid #2F2B28;
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #7A746E;
+  flex-shrink: 0;
+}
+.online-chip.online {
+  background: #DDF0DF;
+  color: #256B33;
+}
+.live-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #2E9B47;
+}
+.distance-hero {
+  background: #FFFDF8;
+  border: 3rpx solid #2F2B28;
+  border-radius: 32rpx;
+  padding: 26rpx 28rpx;
+  box-shadow: 0 8rpx 0 #FCEEC3;
+}
+.distance-hero.alert {
+  background: #FFF6F5;
+  border-color: #C62828;
+  box-shadow: 0 8rpx 0 #FFE2DF;
+}
+.hero-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12rpx;
+}
+.hero-pet-avatar {
+  width: 94rpx;
+  height: 86rpx;
+  border-radius: 24rpx;
+  background: #FCEEC3;
+  border: 2rpx solid #2F2B28;
+  padding: 6rpx;
+  flex-shrink: 0;
+}
+.hero-kicker {
+  display: block;
+  font-size: 22rpx;
+  color: #7A746E;
+  font-weight: 600;
+}
+.distance-big-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+  margin-top: 4rpx;
+}
+.distance-prefix {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #2F2B28;
+}
+.distance-num {
+  font-size: 46rpx;
+  font-weight: 800;
+  color: #2F2B28;
+  letter-spacing: -1rpx;
+}
+.walk-pill {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #FCEEC3;
+  border: 2rpx solid #2F2B28;
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #2F2B28;
+  flex-shrink: 0;
+}
+.address-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12rpx;
+  background: #FDFBF5;
+  border: 2rpx dashed #DCD6CC;
+  border-radius: 18rpx;
+  padding: 12rpx 18rpx;
+}
+.addr-txt {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #2F2B28;
+  flex: 1;
+}
+.upd-txt {
+  font-size: 20rpx;
+  color: #7A746E;
+  flex-shrink: 0;
+}
+.device-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+.meta-chip {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #5A534D;
+  background: #F4EFE6;
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+}
+.map-frame {
+  border: 3rpx solid #2F2B28;
+  border-radius: 32rpx;
+  overflow: hidden;
+  background: #F4EFE6;
+  box-shadow: 0 8rpx 0 #FCEEC3;
+}
+.collar-map {
+  width: 100%;
+  height: 520rpx;
+  display: block;
+}
+.map-footer-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 20rpx;
+  background: #FFFDF8;
+  border-top: 2rpx solid #2F2B28;
+}
+.map-tag {
+  font-size: 20rpx;
+  color: #7A746E;
+  font-weight: 600;
+}
+.map-actions-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.1fr;
+  gap: 12rpx;
+}
+.act-btn {
+  height: 82rpx;
+  line-height: 78rpx;
+  text-align: center;
+  border-radius: 999rpx;
+  border: 2rpx solid #2F2B28;
+  background: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #2F2B28;
+  box-sizing: border-box;
+}
+.act-btn.primary {
+  background: #332E2B;
+  color: #FFFFFF;
+}
+.act-btn.tracking {
+  background: #FCEEC3;
+  color: #2F2B28;
+}
+/* 页内寻宠指南针导航卡 */
+.nav-guide-card {
+  background: #FFFDF8;
+  border: 3rpx solid #2F2B28;
+  border-radius: 28rpx;
+  padding: 22rpx 24rpx;
+  box-shadow: 0 6rpx 0 #FCEEC3;
+}
+.compass-badge {
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 50%;
+  background: #FCEEC3;
+  border: 2rpx solid #2F2B28;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.compass-arrow {
+  display: inline-block;
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #2F2B28;
+  line-height: 1;
+}
+.nav-guide-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #2F2B28;
+}
+.nav-close {
+  font-size: 28rpx;
+  color: #7A746E;
+  padding: 8rpx 14rpx;
+}
+.nav-coord-line {
+  display: block;
+  font-size: 22rpx;
+  color: #5A534D;
+  background: #F6F2E9;
+  border-radius: 14rpx;
+  padding: 10rpx 14rpx;
+}
+.nav-guide-actions {
+  display: flex;
+  gap: 14rpx;
+}
+.nav-sub-btn {
+  flex: 1;
+  height: 74rpx;
+  line-height: 70rpx;
+  text-align: center;
+  border-radius: 999rpx;
+  border: 2rpx solid #2F2B28;
+  background: #FFFFFF;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #2F2B28;
+}
+.nav-sub-btn.dark {
+  background: #332E2B;
+  color: #FFFFFF;
+}
+.nav-hint {
+  display: block;
+  font-size: 20rpx;
+  color: #7A746E;
+  line-height: 1.5;
+}
+/* 5档更新频率选择器 */
+.freq-countdown-pill {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: #FCEEC3;
+  border: 2rpx solid #2F2B28;
+  font-size: 21rpx;
+  font-weight: 800;
+  color: #2F2B28;
+  flex-shrink: 0;
+}
+.freq-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10rpx;
+}
+.freq-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14rpx 6rpx;
+  border-radius: 22rpx;
+  border: 2rpx solid #DCD6CC;
+  background: #FDFBF5;
+  box-sizing: border-box;
+}
+.freq-pill.active {
+  border-color: #2F2B28;
+  background: #FCEEC3;
+  box-shadow: 0 4rpx 0 #2F2B28;
+}
+.freq-main {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #2F2B28;
+}
+.freq-sub {
+  font-size: 18rpx;
+  color: #7A746E;
+  margin-top: 4rpx;
+}
+.sim-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  padding: 14rpx 18rpx;
+  background: #FFFFFF;
+  border: 2rpx dashed #C9C1B4;
+  border-radius: 22rpx;
+}
+.sim-label {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #7A746E;
+}
+.sim-chip {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #FCEEC3;
+  border: 2rpx solid #2F2B28;
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #2F2B28;
+}
+.sim-chip.warn {
+  background: #FFE2DF;
+  color: #B71C1C;
+  border-color: #B71C1C;
+}
+.sim-chip.safe {
+  background: #F7F2E7;
+}
+.sec-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #2F2B28;
+}
+.health-pill {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #2F2B28;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+.health-pill.ok {
+  background: #DDF0DF;
+  color: #256B33;
+}
+.health-pill.warn {
+  background: #FFE2DF;
+  color: #C62828;
+  border-color: #C62828;
+}
+.vitals-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+.vital-tile {
+  background: #FFFDF8 !important;
+  border-radius: 26rpx;
+  border: 2rpx solid #2F2B28;
+  padding: 20rpx 22rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.vital-label {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #5A534D;
+}
+.vital-val-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6rpx;
+}
+.vital-val {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #2F2B28;
+}
+.vital-unit {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #5A534D;
+}
+.vital-ref {
+  font-size: 20rpx;
+  color: #7A746E;
+}
+.fence-panel {
+  background: #FDFBF5;
+  border: 2rpx solid #DCD6CC;
+  border-radius: 24rpx;
+  padding: 20rpx 22rpx;
+}
+.radius-row {
+  display: flex;
+  gap: 12rpx;
+}
+.radius-pill {
+  flex: 1;
+  text-align: center;
+  height: 62rpx;
+  line-height: 58rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #DCD6CC;
+  background: #FFFFFF;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #7A746E;
+}
+.radius-pill.active {
+  border-color: #2F2B28;
+  background: #FCEEC3;
+  color: #2F2B28;
+}
+.dev-tip-card {
+  background: #F7F3E8;
+  border: 2rpx dashed #C5B9A5;
+  border-radius: 24rpx;
+  padding: 20rpx 22rpx;
+}
+.dev-tip-title {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #2F2B28;
+  margin-bottom: 8rpx;
+}
+.dev-tip-body {
+  display: block;
+  font-size: 21rpx;
+  color: #6B645D;
+  line-height: 1.55;
+  margin-top: 4rpx;
+}

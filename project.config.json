@@ -17,11 +17,22 @@
     ]
   },
   "setting": {
+    "bundle": false,
     "urlCheck": false,
+    "scopeDataCheck": false,
+    "coverView": true,
     "es6": true,
     "enhance": true,
     "postcss": true,
+    "compileHotReLoad": true,
+    "lazyloadPlaceholderEnable": false,
+    "preloadBackgroundData": false,
     "minified": true,
+    "autoAudits": false,
+    "useIsolateContext": true,
+    "useMultiFrameRuntime": true,
+    "minifyWXSS": true,
+    "minifyWXML": true,
     "ignoreUploadUnusedFiles": true
   },
   "condition": {}
